@@ -5,6 +5,9 @@
 </p>
 
 <p align="center">
+  <a href="https://jan-seva-voice-civic-portal-qfxt.vercel.app">
+    <img src="https://img.shields.io/badge/Live%20Demo-Vercel-0041CA?style=for-the-badge&logo=vercel" alt="Live Demo on Vercel" />
+  </a>
   <img src="https://img.shields.io/badge/Architecture-Neuro--Symbolic-0041CA?style=for-the-badge" alt="Neuro-Symbolic Architecture" />
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20TA%20%7C%20Tanglish%20%7C%20TE%20%7C%20HI-047857?style=for-the-badge" alt="5 Languages" />
   <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLite%20WAL-111827?style=for-the-badge" alt="FastAPI" />
@@ -18,6 +21,8 @@
 
 **JanSeva** helps smallholder farmers, rural women, daily-wage workers, students, and senior citizens turn welfare application rejections and fragmented paperwork into an **exact, minimum-step, evidence-backed recovery plan**—by speaking or chatting naturally in **English, Tamil (`தமிழ்`), Tanglish, Telugu (`తెలుగు`), or Hindi (`हिन्दी`)**.
 
+> **Live Demo:** **[https://jan-seva-voice-civic-portal-qfxt.vercel.app](https://jan-seva-voice-civic-portal-qfxt.vercel.app)**
+>
 > **Zero-Key Guarantee:** JanSeva boots and runs its complete voice, NLU, notice-diagnostic, dependency-solver, and PDF export pipeline with **zero `.env` secrets and zero external API keys** (`"key not set — running local deterministic mode"`).
 
 ---
