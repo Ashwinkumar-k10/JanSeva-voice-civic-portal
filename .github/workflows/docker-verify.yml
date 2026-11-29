@@ -1,4 +1,4 @@
-name: Verify Docker Compose & Tests
+name: Verify Build, Tests & Live App
 
 on:
   push:
@@ -21,20 +21,34 @@ jobs:
           pip install -r backend/requirements.txt
           pytest -v backend/tests
 
-      - name: Start App with Docker Compose (Zero .env / Zero Keys)
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend (TypeScript + Vite)
         run: |
-          docker compose up -d --build
+          cd frontend
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Start Unified App & Verify Endpoints (Zero .env / Zero Keys)
+        run: |
+          cd backend
+          uvicorn app.main:app --host 127.0.0.1 --port 3000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:3000/api/health; then
+            if curl -fsS http://127.0.0.1:3000/api/health; then
               echo "Health OK"
               break
             fi
-            sleep 2
+            sleep 1
           done
-          curl -fsS http://localhost:3000/api/health | grep -q '"status":"ok"'
-          curl -fsS http://localhost:3000/ | grep -q 'JanSeva'
-          curl -fsS http://localhost:3000/api/benchmark | grep -q '"janseva_distinct_actions":2'
 
-      - name: Dump logs on failure
-        if: failure()
-        run: docker compose logs
+          curl -fsS http://127.0.0.1:3000/api/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'JanSeva'
+          curl -fsS http://127.0.0.1:3000/api/benchmark | grep -q '"janseva_distinct_actions":2'
