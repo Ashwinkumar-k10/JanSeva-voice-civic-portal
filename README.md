@@ -23,7 +23,7 @@
 
 ## System Architecture
 
-![JanSeva End-to-End System Architecture](docs/janseva-architecture.png)
+![JanSeva System Architecture](docs/janseva-system-architecture.png)
 
 JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic language understanding and deterministic rule verification across six layers:
 
@@ -158,7 +158,7 @@ Explore the full set of live dashboard screenshots and benchmark outputs in **[`
 │   │   └── utils/i18n.ts                # 5-language UI copy & dynamic follow-up bank
 │   └── package.json
 ├── docs/
-│   ├── janseva-architecture.png         # End-to-end system architecture diagram
+│   ├── janseva-system-architecture.png  # End-to-end system architecture diagram
 │   ├── ARCHITECTURE.md                  # Technical design & neuro-symbolic guardrails
 │   ├── DEMO_SCRIPT.md                   # <= 3 min YouTube demo walkthrough
 │   └── JanSeva_Pitch_Deck.pdf           # 8-page pitch deck
