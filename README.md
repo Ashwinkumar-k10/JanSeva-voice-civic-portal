@@ -88,23 +88,47 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 3000
 
 ---
 
-## Verified Benchmarks & Testing
+## Verified Benchmarks, Ablation Study & Inference Latency
 
-Run the full automated backend test suite:
-```bash
-cd backend
-python -m pytest -v tests
-```
+![JanSeva Ablation and Inference Latency](results/benchmark_ablation.png)
 
-| Verification / Benchmark | Result |
-| :--- | :--- |
-| **Backend Automated Suite (`pytest`)** | **12 passed** (unit, security/anti-injection, 5-to-2 optimality, spoken NLU, PDF export, TTS cache, E2E) |
-| **Frontend Typecheck & Production Build** | `tsc -b && vite build` passed (`1585 modules transformed`) |
-| **Mandatory 5-to-2 Benchmark (`benchmark_abc`)** | 3 schemes, **5** independent requests → **2** distinct actions (`optimality_verified=True`) |
-| **Tamil Nadu Live Recovery (`tamil_nadu`)** | 3 schemes, **7** missing requests → **3** distinct actions (`optimality_verified=True`) |
-| **Pre-Warmed Greeting TTS (`ta / te / hi / en`)** | HTTP `200` `audio/mpeg` in **`2.38 – 4.29 ms`** |
-| **Printable Slip PDF & Consent Guard** | Enforces `409`/`403` stale-consent locks; outputs valid A4 `%PDF` |
-| **Local API Reasoning Latency** | `< 20 ms` p95 |
+### 1. Ablation Study (Component Impact)
+
+| Configuration / Variant | Paperwork Steps (`ABC` / `TN`) | Safety & UX Outcome |
+| :--- | :---: | :--- |
+| **Without Exact B&B Solver** *(Naive per-scheme checklist)* | 5 / 7 steps | Duplicate document submissions across schemes |
+| **Without Ambiguity Guard** *(Silent unit assumption)* | — | Risks wrong eligibility on ambiguous `₹8,000` input |
+| **Without Pre-Input Gating** *(Static initial dashboard)* | — | Shows premature `0%` progress & mock checklists |
+| **Without Sanitized Notice Parser** *(Raw LLM prompt)* | — | Vulnerable to prompt-injection text inside uploads |
+| **Full JanSeva System (Neuro-Symbolic)** | **2 / 3 steps (`-60%` / `-57%`)** | **`optimality_verified=True`, zero-guess clarification, clean UX** |
+
+### 2. Measured Pipeline Inference Times (Zero-Key Local Mode)
+
+All automated tests pass cleanly (`pytest -v backend/tests`, **12 passed**), and live API timings were measured directly against `http://127.0.0.1:3000` (full raw JSON in [`results/benchmark_results.json`](results/benchmark_results.json)):
+
+| Pipeline Stage / Endpoint | Measured Latency | Result / Output |
+| :--- | :---: | :--- |
+| **Symbolic Solver (`benchmark_abc`)** | **`1.17 ms`** | 3 schemes, 5 requests → **2** distinct actions (`optimality_verified=True`) |
+| **Symbolic Solver (`tamil_nadu`)** | **`5.16 ms`** | 3 schemes, 7 requests → **3** distinct actions (`optimality_verified=True`) |
+| **Voice / Chat NLU + Solver (`/api/voice`, Mean)** | **`45.64 ms`** | Spoken number normalization, Ambiguity Guard & rule re-evaluation |
+| **Voice / Chat NLU + Solver (`/api/voice`, p95)** | **`59.78 ms`** | Well below `< 500 ms` SLA target |
+| **Notice Diagnostic (`/api/notice`, Mean)** | **`47.05 ms`** | Sanitized notice parsing, conflict pinpointing & VAO appeal draft |
+| **Cached Neural TTS (`/api/tts`, Mean)** | **`14.98 ms`** | `audio/mpeg` regional voice playback (`en`, `ta`, `hi`, `te`) |
+| **A4 Printable Slip Export (`/export/pdf`)** | **`41.28 ms`** | Valid `%PDF` citizen slip (`3,410 bytes`) behind `403`/`409` consent lock |
+
+---
+
+## Dashboard & Working Results (`results/`)
+
+Explore the full set of live dashboard screenshots and benchmark outputs in **[`results/`](results/README.md)**:
+
+| Clean Landing & Scheme Cards | Chatbot Ambiguity Guard & Follow-Ups |
+| :---: | :---: |
+| ![Clean Landing](results/01_clean_landing_and_schemes.png) | ![Chatbot Follow-ups](results/02_chatbot_ambiguity_and_followups.png) |
+
+| Hindi (`हिन्दी`) Multilingual Mode | 100% Action Plan, PDF Slip & Dependency Graph |
+| :---: | :---: |
+| ![Hindi UI](results/03_hindi_multilingual_ui.png) | ![Action Plan and Graph](results/04_dependency_graph_and_100pct_slip.png) |
 
 ---
 
@@ -138,6 +162,14 @@ python -m pytest -v tests
 │   ├── ARCHITECTURE.md                  # Technical design & neuro-symbolic guardrails
 │   ├── DEMO_SCRIPT.md                   # <= 3 min YouTube demo walkthrough
 │   └── JanSeva_Pitch_Deck.pdf           # 8-page pitch deck
+├── results/
+│   ├── benchmark_ablation.png           # Ablation & measured inference latency chart
+│   ├── benchmark_results.json           # Raw measured API latencies & optimality JSON
+│   ├── 01_clean_landing_and_schemes.png # Pre-input gated landing & scheme cards
+│   ├── 02_chatbot_ambiguity_and_followups.png
+│   ├── 03_hindi_multilingual_ui.png
+│   ├── 04_dependency_graph_and_100pct_slip.png
+│   └── README.md
 ├── Dockerfile & docker-compose.yml      # Single-command boot on port 3000
 ├── railway.json                         # Railway container deployment config
 └── .env.example                         # Safe placeholder template (no secrets needed)
