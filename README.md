@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-0041CA?style=for-the-badge" alt="React TypeScript" />
   <img src="https://img.shields.io/badge/Tests-12%20Passed%20(pytest)-047857?style=for-the-badge" alt="Tests Passing" />
   <img src="https://img.shields.io/badge/API%20Keys-Zero--Key%20Local%20Mode-111827?style=for-the-badge" alt="Zero-Key Mode" />
+  <img src="https://img.shields.io/badge/License-MIT-047857?style=for-the-badge" alt="MIT License" />
 </p>
 
 ---
