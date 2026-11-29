@@ -175,25 +175,29 @@ def parse_voice_utterance(
             "next_stage": WorkflowStage.CLARIFY,
         }
 
-    # 2. Spoken confirmation detection across all 5 languages
-    if any(
-        k in lower
-        for k in [
-            "aamaam",
-            "correct-a irukku",
-            "correct irukku",
-            "packet ready",
-            "confirm",
-            "yes submit",
-            "yes ready",
-            "looks right",
-            "ஆம்",
-            "சரி",
-            "అవును",
-            "సరే",
-            "हाँ",
-            "ठीक है",
-        ]
+    # 2. Spoken confirmation detection across all 5 languages (exclude Patta/clarification questions)
+    if (
+        "patta" not in lower
+        and "பட்டா" not in lower
+        and "పట్టా" not in lower
+        and "पट्टा" not in lower
+        and any(
+            k in lower
+            for k in [
+                "aamaam",
+                "correct-a irukku",
+                "correct irukku",
+                "packet ready",
+                "confirm",
+                "yes submit",
+                "yes ready",
+                "looks right",
+                "ஆம் உறுதி",
+                "உறுதிசெய்",
+                "అవును నిర్ధారించు",
+                "हाँ पुष्टि",
+            ]
+        )
     ):
         is_spoken_confirmation = True
         intent = "confirm_plan"
@@ -348,19 +352,20 @@ def parse_voice_utterance(
         k in lower for k in ["year", "yearly", "annual", "varusham", "வருடம்", "ஆண்டு", "సంవత్సర", "साल", "वार्षिक", "saal"]
     )
 
-    # Support multi-turn spoken Patta fix confirmation
-    if any(
+    patta_just_fixed = any(
         p in lower
         for p in [
             "patta fixed",
             "patta corrected",
             "survey corrected",
             "பட்டா சரிசெய்யப்பட்டது",
+            "பட்டா சரி செய்யப்பட்டது",
             "பட்டா சரி",
             "पट्टा ठीक",
             "పట్టా సరిపోయింది",
         ]
-    ):
+    )
+    if patta_just_fixed:
         extracted_facts["patta_survey_consistent"] = CitizenFact(
             key="patta_survey_consistent",
             label="Patta/Chitta Survey Match",
@@ -369,6 +374,27 @@ def parse_voice_utterance(
             confirmation_status=FactStatus.CONFIRMED,
             confidence=asr_confidence,
         )
+
+    asks_alt_doc = any(
+        k in lower
+        for k in [
+            "voter",
+            "eb bill",
+            "alternative",
+            "ration",
+            "instead",
+            "மாற்று",
+            "குடும்ப அட்டை",
+            "ரேஷன்",
+            "రేషన్",
+            "ప్రత్యామ్నాయ",
+            "राशन",
+            "वैकल्पिक",
+        ]
+    )
+    asks_how_patta = any(
+        k in lower for k in ["how", "vao", "fix", "repair", "correct patta", "எப்படி", "சரிசெய்ய", "ఎలా", "कैसे"]
+    ) and any(k in lower for k in ["patta", "survey", "chitta", "பட்டா", "சிட்டா", "పట్టా", "पट्टा"])
 
     # Support spoken reply ("monthly" / "yearly") resolving an open AMBIGUOUS_UNIT income prompt
     pending_income = current_facts.get("annual_income_inr")
@@ -575,22 +601,41 @@ def parse_voice_utterance(
             )
             next_stage = WorkflowStage.CLARIFY
         else:
-            reply_en = (
-                "I updated your rejection details and built your minimum-step action checklist below. "
-                "You can also attach or inspect your rejection notice to check exact survey mismatches."
-            )
-            reply_ta = (
-                "உங்கள் நிராகரிப்பு விவரங்கள் புதுப்பிக்கப்பட்டு கீழே எளிய செயல் திட்டம் உருவாக்கப்பட்டுள்ளது."
-            )
-            reply_tanglish = (
-                "Unga rejection details save panni, keela simple action checklist ready panniyachu!"
-            )
-            reply_te = (
-                "మీ తిరస్కరణ వివరాలు సేవ్ చేయబడ్డాయి. మీరు చేయవలసిన తదుపరి దశలు క్రింద సిద్ధంగా ఉన్నాయి."
-            )
-            reply_hi = (
-                "आपके आवेदन अस्वीकृति का विवरण अपडेट हो गया है और नीचे आपकी सरल कार्य-योजना तैयार है।"
-            )
+            if patta_just_fixed:
+                reply_en = "Great! I marked your Patta/Chitta survey number as verified and updated your checklist below."
+                reply_ta = "நல்லது! உங்கள் பட்டா/சிட்டா சர்வே எண் சரிபார்க்கப்பட்டதாகப் பதிவு செய்து, செயல் திட்டத்தைப் புதுப்பித்துள்ளேன்."
+                reply_tanglish = "Super! Unga Patta/Chitta survey number verified nu update panni, checklist refresh panniyachu."
+                reply_te = "బాగుంది! మీ పట్టా/చిట్టా సర్వే నంబర్ సరిపోయినట్లు నమోదు చేసి, క్రింద జాబితాను అప్‌డేట్ చేశాను."
+                reply_hi = "बढ़िया! आपका पट्टा/चिट्टा सर्वे नंबर सत्यापित कर दिया गया है और नीचे आपकी कार्य-सूची अपडेट हो गई है।"
+            elif asks_alt_doc:
+                reply_en = "Good news: For Uzhavar Pathukappu and KMUT, a Voter ID or Utility Bill works as Alternative Residence Proof, while PM-KISAN prefers Smart Ration Card."
+                reply_ta = "நல்ல செய்தி: உழவர் பாதுகாப்பு மற்றும் மகளிர் உரிமைத் திட்டத்திற்கு வாக்காளர் அட்டை அல்லது மின் கட்டண ரசீது மாற்று இருப்பிடச் சான்றாக ஏற்கப்படும்; பிஎம்-கிசானுக்கு குடும்ப அட்டை சிறந்தது."
+                reply_tanglish = "Nalla news: Uzhavar Pathukappu & KMUT-kku Voter ID / EB Bill alternative-a work aagum; PM-KISAN-kku Smart Ration Card best."
+                reply_te = "శుభవార్త: ఉళవర్ మరియు మహిళా పథకాలకు ఓటర్ ఐడి లేదా విద్యుత్ బిల్లు ప్రత్యామ్నాయ నివాస పత్రంగా పనిచేస్తాయి; పీఎం-కిసాన్‌కు రేషన్ కార్డు మంచిది."
+                reply_hi = "अच्छी खबर: किसान सुरक्षा और महिला योजना के लिए वोटर आईडी या बिजली बिल वैकल्पिक निवास प्रमाण के रूप में मान्य हैं; पीएम-किसान के लिए राशन कार्ड बेहतर है।"
+            elif asks_how_patta:
+                reply_en = "To fix a Patta/Chitta survey mismatch, carry your tax receipt & registered deed to the Village Administrative Officer (VAO) / Taluk Surveyor or apply via Tamil Nilam / e-Sevai, then update your action checklist below."
+                reply_ta = "பட்டா/சிட்டா சர்வே எண் தவறைச் சரிசெய்ய, பத்திரம் மற்றும் வரி ரசீதுடன் கிராம நிர்வாக அலுவலர் (VAO) அல்லது தமிழ் நிலம் இ-சேவை மையத்தை அணுகவும்."
+                reply_tanglish = "Patta survey mistake fix panna VAO / Taluk Surveyor kitta sale deed & tax receipt eduthuttu ponga, illa Tamil Nilam e-Sevai-la apply pannunga."
+                reply_te = "పట్టా సర్వే నంబర్ తేడాను సరిచేయడానికి, దస్తావేజు & పన్ను రశీదుతో VAO / తాలూకా సర్వేయర్‌ను లేదా ఇ-సేవ కేంద్రాన్ని సంప్రదించండి."
+                reply_hi = "पट्टा सर्वे नंबर सुधारने के लिए, जमीन के कागज़ात और रसीद लेकर ग्राम राजस्व अधिकारी (VAO) या ई-सेवा केंद्र पर जाएं।"
+            else:
+                reply_en = (
+                    "I updated your case details and built your minimum-step action checklist below. "
+                    "You can also attach or inspect your rejection notice for exact survey checks."
+                )
+                reply_ta = (
+                    "உங்கள் விவரங்கள் புதுப்பிக்கப்பட்டு கீழே எளிய செயல் திட்டம் உருவாக்கப்பட்டுள்ளது."
+                )
+                reply_tanglish = (
+                    "Unga details save panni, keela simple action checklist ready panniyachu!"
+                )
+                reply_te = (
+                    "మీ వివరాలు సేవ్ చేయబడ్డాయి. మీరు చేయవలసిన తదుపరి దశలు క్రింద సిద్ధంగా ఉన్నాయి."
+                )
+                reply_hi = (
+                    "आपका विवरण अपडेट हो गया है और नीचे आपकी सरल कार्य-योजना तैयार है।"
+                )
             next_stage = WorkflowStage.RESOLVE
     else:
         if "annual_income_inr" not in current_facts and "annual_income_inr" not in extracted_facts:
@@ -653,11 +698,24 @@ def parse_voice_utterance(
             )
             next_stage = WorkflowStage.CLARIFY
         else:
-            reply_en = "Your scheme eligibility and consolidated document checklist are updated below."
-            reply_ta = "உங்கள் தகுதி மற்றும் தேவையான ஆவணப் பட்டியல் கீழே புதுப்பிக்கப்பட்டுள்ளது."
-            reply_tanglish = "Unga schemes eligibility-um required documents list-um keela update aayiduchu."
-            reply_te = "మీ పథకాల అర్హత మరియు అవసరమైన పత్రాల జాబితా క్రింద అప్‌డేట్ చేయబడింది."
-            reply_hi = "आपकी योजनाओं की पात्रता और ज़रूरी दस्तावेज़ों की सूची नीचे अपडेट हो गई है।"
+            if asks_alt_doc:
+                reply_en = "Voter ID or an EB Utility Bill is accepted as Alternative Residence Proof for Uzhavar Pathukappu & KMUT; Smart Ration Card is checked for PM-KISAN."
+                reply_ta = "உழவர் பாதுகாப்பு மற்றும் மகளிர் உரிமைத் திட்டத்திற்கு வாக்காளர் அட்டை அல்லது மின் கட்டண ரசீது மாற்று இருப்பிடச் சான்றாக ஏற்கப்படும்."
+                reply_tanglish = "Uzhavar Pathukappu & KMUT-kku Voter ID / EB Bill valid alternative residence proof-a eduthukuvanga."
+                reply_te = "ఉళవర్ మరియు మహిళా పథకాలకు ఓటర్ ఐడి లేదా విద్యుత్ బిల్లు ప్రత్యామ్నాయ నివాస పత్రంగా ఆమోదించబడతాయి."
+                reply_hi = "किसान सुरक्षा और महिला योजना के लिए वोटर आईडी या बिजली बिल वैकल्पिक निवास प्रमाण के रूप में मान्य हैं।"
+            elif patta_just_fixed:
+                reply_en = "Marked your Patta/Chitta survey number as verified! Check your updated readiness progress below."
+                reply_ta = "உங்கள் பட்டா/சிட்டா சர்வே எண் சரிபார்க்கப்பட்டதாகப் பதிவு செய்யப்பட்டது! கீழே உங்கள் தயார்நிலையைப் பார்க்கவும்."
+                reply_tanglish = "Patta survey match verified nu save aayiduchu! Keela updated progress paarunga."
+                reply_te = "మీ పట్టా సర్వే నంబర్ సరిపోయినట్లు నమోదైంది! క్రింద మీ తాజా స్థితిని చూడండి."
+                reply_hi = "आपका पट्टा सर्वे नंबर सत्यापित हो गया है! नीचे अपनी अपडेट की गई तैयारी देखें।"
+            else:
+                reply_en = "Your scheme eligibility and consolidated document checklist are updated below."
+                reply_ta = "உங்கள் தகுதி மற்றும் தேவையான ஆவணப் பட்டியல் கீழே புதுப்பிக்கப்பட்டுள்ளது."
+                reply_tanglish = "Unga schemes eligibility-um required documents list-um keela update aayiduchu."
+                reply_te = "మీ పథకాల అర్హత మరియు అవసరమైన పత్రాల జాబితా క్రింద అప్‌డేట్ చేయబడింది."
+                reply_hi = "आपकी योजनाओं की पात्रता और ज़रूरी दस्तावेज़ों की सूची नीचे अपडेट हो गई है।"
             next_stage = WorkflowStage.RESOLVE
 
     return {

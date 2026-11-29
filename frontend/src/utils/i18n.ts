@@ -1041,3 +1041,219 @@ const ACTION_SLIP_CONTROLS: Record<LanguageMode, ActionSlipControls> = {
 export function getActionSlipControls(lang: LanguageMode): ActionSlipControls {
   return ACTION_SLIP_CONTROLS[lang];
 }
+
+export interface QuestionSuggestionItem {
+  tag: string;
+  text: string;
+  confidence?: number;
+  noiseDb?: number;
+}
+
+const ALT_EXAMPLES: Record<LanguageMode, QuestionSuggestionItem[]> = {
+  en: [
+    {
+      tag: "PM-KISAN 1.5 Acres",
+      text: "Check my PM-KISAN farmer eligibility, I have 1.5 acres and income is one lakh",
+    },
+    {
+      tag: "Alternative Residence Proof",
+      text: "I don't have a Ration Card — can I use Voter ID or EB bill as alternative residence proof?",
+    },
+    {
+      tag: "How to Fix Patta Issue",
+      text: "How do I fix my Patta survey mismatch with the VAO or e-Sevai desk?",
+    },
+    {
+      tag: "Patta Fixed Update",
+      text: "My Patta survey mismatch is corrected now, annual income 90000",
+    },
+  ],
+  ta: [
+    {
+      tag: "பிஎம்-கிசான் 1.5 ஏக்கர்",
+      text: "எனக்கு 1.5 ஏக்கர் விவசாய நிலம் உள்ளது, ஆண்டு வருமானம் ஒரு லட்சம் — பிஎம்-கிசான் கிடைக்குமா?",
+    },
+    {
+      tag: "மாற்று இருப்பிடச் சான்று",
+      text: "குடும்ப அட்டை இல்லை; வாக்காளர் அட்டை அல்லது மின் கட்டண ரசீது மாற்று சான்றாக ஏற்கப்படுமா?",
+    },
+    {
+      tag: "பட்டா சிக்கலை சரிசெய்ய",
+      text: "பட்டா சர்வே எண் தவறை VAO மூலம் எப்படி சரிசெய்வது?",
+    },
+    {
+      tag: "பட்டா சரிசெய்யப்பட்டது",
+      text: "என் பட்டா சரிசெய்யப்பட்டது, ஆண்டு வருமானம் 90000",
+    },
+  ],
+  tanglish: [
+    {
+      tag: "PM-KISAN 1.5 Acres",
+      text: "Enakku 1.5 acre land irukku, annual income oru latcham — PM-KISAN kedaikuma?",
+    },
+    {
+      tag: "Voter ID Alternative",
+      text: "Ration card illa — Voter ID illa EB bill alternative residence proof-a use pannalama?",
+    },
+    {
+      tag: "Fix Patta Mismatch",
+      text: "Patta survey mismatch-a VAO kitta eppadi fix panrathu?",
+    },
+    {
+      tag: "Patta Corrected Update",
+      text: "En Patta survey corrected aayiduchu, varusha varumaanam 90000",
+    },
+  ],
+  te: [
+    {
+      tag: "పీఎం-కిసాన్ 1.5 ఎకరాలు",
+      text: "నాకు 1.5 ఎకరాల భూమి ఉంది, సంవత్సర ఆదాయం ఒక లక్ష — పీఎం-కిసాన్ అర్హత ఉందా?",
+    },
+    {
+      tag: "ప్రత్యామ్నాయ నివాస పత్రం",
+      text: "రేషన్ కార్డు లేదు — ఓటర్ ఐడి లేదా కరెంట్ బిల్లు ప్రత్యామ్నాయ పత్రంగా చెల్లుతుందా?",
+    },
+    {
+      tag: "పట్టా సమస్య పరిష్కారం",
+      text: "పట్టా సర్వే నంబర్ తేడాను VAO వద్ద ఎలా సరిచేసుకోవాలి?",
+    },
+    {
+      tag: "పట్టా సరిపోయింది",
+      text: "నా పట్టా సరిపోయింది, వార్షిక ఆదాయం 90000",
+    },
+  ],
+  hi: [
+    {
+      tag: "पीएम-किसान 1.5 एकड़",
+      text: "मेरे पास 1.5 एकड़ खेती है और सालाना आय एक लाख है — क्या पीएम-किसान मिलेगा?",
+    },
+    {
+      tag: "वैकल्पिक निवास प्रमाण",
+      text: "राशन कार्ड नहीं है — क्या वोटर आईडी या बिजली बिल वैकल्पिक निवास प्रमाण में चलेगा?",
+    },
+    {
+      tag: "पट्टा त्रुटि कैसे सुधारें",
+      text: "पट्टा सर्वे नंबर की गड़बड़ी VAO या ई-सेवा केंद्र से कैसे ठीक कराएं?",
+    },
+    {
+      tag: "पट्टा सुधर गया",
+      text: "मेरा पट्टा ठीक हो गया है, सालाना आय 90000 है",
+    },
+  ],
+};
+
+const INTERACTIVE_UI_COPY: Record<
+  LanguageMode,
+  {
+    shuffleBtn: string;
+    schemeCheckCta: string;
+    officialSiteLink: string;
+    schemesDirectorySub: string;
+    followUpHeading: string;
+  }
+> = {
+  en: {
+    shuffleBtn: "Show Different Questions",
+    schemeCheckCta: "Check This Scheme",
+    officialSiteLink: "Official portal",
+    schemesDirectorySub: "Tap any welfare card below to check its exact criteria and required documents",
+    followUpHeading: "Try a different follow-up question:",
+  },
+  ta: {
+    shuffleBtn: "வேறு கேள்விகளைக் காட்டு",
+    schemeCheckCta: "தகுதியைச் சரிபார்",
+    officialSiteLink: "அதிகாரப்பூர்வ தளம்",
+    schemesDirectorySub: "கீழே உள்ள எந்தத் திட்டத்தையும் தட்டி அதன் தகுதியையும் ஆவணங்களையும் உடனே சரிபார்க்கவும்",
+    followUpHeading: "வேறு தொடர் கேள்வியைத் தேர்ந்தெடுக்கவும்:",
+  },
+  tanglish: {
+    shuffleBtn: "Different Questions Kaattu",
+    schemeCheckCta: "Indha Scheme Check Pannu",
+    officialSiteLink: "Official link",
+    schemesDirectorySub: "Keela irukura entha scheme-ayum tap panni eligibility & missing documents paarunga",
+    followUpHeading: "Vera oru follow-up question try pannunga:",
+  },
+  te: {
+    shuffleBtn: "వేరే ప్రశ్నలు చూపించు",
+    schemeCheckCta: "అర్హత తనిఖీ చేయండి",
+    officialSiteLink: "అధికారిక సైట్",
+    schemesDirectorySub: "క్రింది ఏ పథకంపై నొక్కినా దాని అర్హత మరియు అవసరమైన పత్రాలు తనిఖీ చేయబడతాయి",
+    followUpHeading: "మరో తదుపరి ప్రశ్నను ప్రయత్నించండి:",
+  },
+  hi: {
+    shuffleBtn: "अन्य प्रश्न दिखाएं",
+    schemeCheckCta: "पात्रता जांचें",
+    officialSiteLink: "आधिकारिक वेबसाइट",
+    schemesDirectorySub: "नीचे किसी भी योजना पर टैप करें और उसकी पात्रता व ज़रूरी दस्तावेज़ तुरंत जांचें",
+    followUpHeading: "कोई अलग अगला प्रश्न पूछें:",
+  },
+};
+
+export function getAltExamples(lang: LanguageMode): QuestionSuggestionItem[] {
+  return ALT_EXAMPLES[lang];
+}
+
+export function getInteractiveUiCopy(lang: LanguageMode) {
+  return INTERACTIVE_UI_COPY[lang];
+}
+
+export function getSchemeCardPrompt(schemeId: string, lang: LanguageMode): string {
+  if (schemeId === "kmut_tn") {
+    if (lang === "ta") return "கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்திற்கு என் தகுதியைச் சரிபார்க்கவும்";
+    if (lang === "tanglish") return "Magalir Urimai Thogai KMUT scheme eligibility check pannunga";
+    if (lang === "te") return "మహిళా ఆర్థిక సహాయ పథకం అర్హతను తనిఖీ చేయండి";
+    if (lang === "hi") return "महिला आर्थिक सहायता योजना की पात्रता जांचें";
+    return "Check my eligibility and required documents for Women's Household Aid (KMUT)";
+  }
+  if (schemeId === "pm_kisan_tn") {
+    if (lang === "ta") return "பிஎம்-கிசான் விவசாயத் திட்டத்திற்கு தேவையான ஆவணங்கள் & தகுதியைச் சரிபார்";
+    if (lang === "tanglish") return "PM-KISAN farmer scheme eligibility and documents check pannunga";
+    if (lang === "te") return "పీఎం-కిసాన్ రైతు పథకం అర్హత మరియు పత్రాలను తనిఖీ చేయండి";
+    if (lang === "hi") return "पीएम-किसान योजना की पात्रता और आवश्यक दस्तावेज़ जांचें";
+    return "Check my PM-KISAN farmer eligibility and land document status";
+  }
+  // Default: Uzhavar Pathukappu Thittam
+  if (lang === "ta") return "உழவர் பாதுகாப்புத் திட்டத்திற்கு தேவையான ஆவணங்கள் மற்றும் பட்டா நிலை என்ன?";
+  if (lang === "tanglish") return "Uzhavar Pathukappu farmer security scheme documents & Patta status check pannunga";
+  if (lang === "te") return "ఉళవర్ రైతు భద్రత పథకం అర్హత మరియు పట్టా వివరాలు తనిఖీ చేయండి";
+  if (lang === "hi") return "किसान सुरक्षा योजना (उझवर) की पात्रता और पट्टा स्थिति जांचें";
+  return "Check my eligibility and documents for CM's Uzhavar Pathukappu Thittam";
+}
+
+export function getDynamicFollowUps(
+  session: WorkflowSession,
+  lang: LanguageMode,
+  lastCitizenText: string
+): QuestionSuggestionItem[] {
+  const candidates: QuestionSuggestionItem[] = [];
+  const hasIncome = session.facts.annual_income_inr?.confirmation_status === "CONFIRMED";
+  const pattaBad = session.facts.patta_survey_consistent?.value === false;
+  const hasWoman = Boolean(session.facts.has_woman_head_applicant);
+
+  if (!hasIncome) {
+    candidates.push(ALT_EXAMPLES[lang][0]);
+  }
+  if (pattaBad) {
+    candidates.push(ALT_EXAMPLES[lang][2], ALT_EXAMPLES[lang][3]);
+  } else {
+    candidates.push(COPY[lang].examples[0]);
+  }
+  if (!session.available_documents.includes("residence_proof")) {
+    candidates.push(ALT_EXAMPLES[lang][1]);
+  }
+  if (hasWoman) {
+    candidates.push(COPY[lang].examples[2]);
+  }
+  // Ensure distinct suggestions different from what user just sent
+  const normalizedLast = lastCitizenText.trim().toLowerCase();
+  const unique: QuestionSuggestionItem[] = [];
+  const seen = new Set<string>();
+  for (const item of [...candidates, ...ALT_EXAMPLES[lang], ...COPY[lang].examples]) {
+    const key = item.text.trim().toLowerCase();
+    if (key === normalizedLast || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+    if (unique.length >= 3) break;
+  }
+  return unique;
+}

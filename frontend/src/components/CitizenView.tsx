@@ -12,8 +12,10 @@ import {
   Mic,
   MicOff,
   Printer,
+  RefreshCw,
   Send,
   ShieldCheck,
+  Sparkles,
   Upload,
   Volume2,
   VolumeX,
@@ -23,7 +25,11 @@ import { LanguageMode, SyntheticNoticeFixture, WorkflowSession } from "../types/
 import {
   COPY,
   getActionSlipControls,
+  getAltExamples,
+  getDynamicFollowUps,
+  getInteractiveUiCopy,
   getRetryPhrase,
+  getSchemeCardPrompt,
   getSiteBrandCopy,
   pickActionLabel,
   pickLocalizedQuestion,
@@ -87,6 +93,7 @@ export function CitizenView({
   const [showVisualMap, setShowVisualMap] = useState(false);
   const [selectedNoticeId, setSelectedNoticeId] = useState("");
   const [copiedAppeal, setCopiedAppeal] = useState(false);
+  const [questionBatch, setQuestionBatch] = useState<0 | 1>(0);
 
   useEffect(() => {
     if (!selectedNoticeId && notices.length > 0) {
@@ -97,13 +104,26 @@ export function CitizenView({
   const copy = COPY[language];
   const brand = getSiteBrandCopy(language);
   const slip = getActionSlipControls(language);
+  const uiCopy = getInteractiveUiCopy(language);
   const reply = pickReply(session, language);
   const plan = session.resolution_plan;
   const diag = session.rejection_diagnosis;
 
+  // Keep Step 2 / Step 3 & live counts hidden until citizen actually provides input or notice
+  const hasCitizenInput =
+    session.transcript_history.length > 0 ||
+    session.rejection_diagnosis !== null ||
+    session.available_documents.length > 1 ||
+    Boolean(session.facts.annual_income_inr) ||
+    Boolean(session.facts.land_holding_acres);
+
   const lastCitizenTurn = [...session.transcript_history]
     .reverse()
     .find((t) => t.role === "citizen");
+  const visibleQuestions = questionBatch === 0 ? copy.examples : getAltExamples(language);
+  const followUpQuestions = hasCitizenInput
+    ? getDynamicFollowUps(session, language, String(lastCitizenTurn?.text || ""))
+    : [];
 
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
@@ -236,15 +256,25 @@ export function CitizenView({
           </form>
         </div>
 
-        {/* Example Utterances + Sample Rejection Letter */}
+        {/* Varied Quick Questions + Multi-Notice Diagnostic */}
         <div className="mt-6 border-t border-[#ECE9DF] pt-5">
-          <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-            {copy.examplesLabel}
-          </p>
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              {copy.examplesLabel}
+            </p>
+            <button
+              type="button"
+              onClick={() => setQuestionBatch((b) => (b === 0 ? 1 : 0))}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CFC2] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0041CA] transition hover:border-[#0041CA] hover:bg-[#EFF4FF]"
+            >
+              <RefreshCw className="h-3 w-3" />
+              <span>{uiCopy.shuffleBtn}</span>
+            </button>
+          </div>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {copy.examples.map((ex, i) => (
+            {visibleQuestions.map((ex, i) => (
               <button
-                key={i}
+                key={`${questionBatch}-${i}`}
                 type="button"
                 disabled={loading}
                 onClick={() =>
@@ -330,8 +360,15 @@ export function CitizenView({
         </div>
       </section>
 
-      {/* STEP 2: JanSeva's Clear Answer & Disambiguation */}
-      <section className="rounded-3xl border border-[#DFDBD0] bg-white p-5 shadow-sm sm:p-7">
+      {/* SECTIONS 2 & 3: Revealed ONLY after citizen submits an utterance, document, or notice */}
+      <div id="action-plan" className="scroll-mt-28 space-y-6">
+        {hasCitizenInput && (
+          <>
+            {/* STEP 2: JanSeva's Clear Answer & Disambiguation */}
+            <section
+              id="diagnosis-results"
+              className="rounded-3xl border border-[#DFDBD0] bg-white p-5 shadow-sm sm:p-7"
+            >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
             {copy.step2Label}
@@ -480,14 +517,40 @@ export function CitizenView({
               )}
             </div>
           )}
+
+          {/* Contextual Non-Repeating Follow-Up Questions */}
+          {followUpQuestions.length > 0 && (
+            <div className="no-print border-t border-[#ECE9DF] pt-3">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+                <Sparkles className="h-3.5 w-3.5 text-[#0041CA]" />
+                <span>{uiCopy.followUpHeading}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {followUpQuestions.map((fq, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={loading}
+                    onClick={() =>
+                      void onSubmitUtterance(fq.text, {
+                        confidence: 0.94,
+                        noiseDb: 30,
+                        source: "tap_preset",
+                      })
+                    }
+                    className="rounded-xl border border-[#D4CFC2] bg-[#FAF9F6] px-3 py-1.5 text-left text-xs font-semibold text-[#111827] transition hover:border-[#0041CA] hover:bg-[#EFF4FF]"
+                  >
+                    <span className="font-bold text-[#0041CA]">{fq.tag}:</span> “{fq.text}”
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* SECTION 3: Simple Scheme Status, Consolidated Steps & Visual Map */}
-      <section
-        id="action-plan"
-        className="scroll-mt-28 rounded-3xl border border-[#DFDBD0] bg-white p-5 shadow-sm sm:p-7"
-      >
+      <section className="rounded-3xl border border-[#DFDBD0] bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-3 py-1 text-xs font-bold text-white">
             {copy.step3Label}
@@ -706,8 +769,11 @@ export function CitizenView({
           )}
         </div>
       </section>
+          </>
+        )}
+      </div>
 
-      {/* SECTION 4: Official Welfare Schemes & Direct Government Links Directory */}
+      {/* SECTION 4: Official Welfare Schemes & Interactive Eligibility Directory */}
       <section
         id="schemes-directory"
         className="scroll-mt-28 rounded-3xl border border-[#DFDBD0] bg-white p-5 shadow-sm sm:p-7"
@@ -715,7 +781,7 @@ export function CitizenView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-[#111827]">{copy.officialSourcesTitle}</h2>
-            <p className="mt-0.5 text-xs font-medium text-[#4B5563]">{brand.heroBadge1}</p>
+            <p className="mt-0.5 text-xs font-medium text-[#4B5563]">{uiCopy.schemesDirectorySub}</p>
           </div>
           <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold text-[#047857]">
             {brand.heroBadge3}
@@ -727,40 +793,69 @@ export function CitizenView({
             const ready = s.overall_status === "SATISFIED";
             const blocked = s.overall_status === "UNSATISFIED";
             return (
-              <a
+              <div
                 key={s.scheme_id}
-                href={s.source_url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border border-[#E4E0D5] bg-[#FAF9F6] p-4 transition hover:border-[#0041CA] hover:bg-[#EFF4FF]/40"
+                className="flex w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border border-[#E4E0D5] bg-[#FAF9F6] p-4 transition hover:border-[#0041CA] hover:bg-[#EFF4FF]/35"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#111827] group-hover:text-[#0041CA]">
-                    {pickSchemeName(s, language)}
-                  </span>
-                  <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[#0041CA]" />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    const prompt = getSchemeCardPrompt(s.scheme_id, language);
+                    void onSubmitUtterance(prompt, {
+                      confidence: 0.95,
+                      noiseDb: 28,
+                      source: "tap_preset",
+                    }).then(() => {
+                      document
+                        .getElementById("action-plan")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                  }}
+                  className="group flex w-full flex-col items-start gap-2 text-left"
+                >
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#111827] group-hover:text-[#0041CA]">
+                      {pickSchemeName(s, language)}
+                    </span>
+                    <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#0041CA] transition group-hover:translate-x-0.5" />
+                  </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      ready
-                        ? "bg-[#ECFDF5] text-[#047857]"
-                        : blocked
-                          ? "bg-[#FEF2F2] text-[#B42318]"
-                          : "bg-[#FEF3C7] text-[#B45309]"
+                      !hasCitizenInput
+                        ? "bg-[#EFF4FF] text-[#0041CA]"
+                        : ready
+                          ? "bg-[#ECFDF5] text-[#047857]"
+                          : blocked
+                            ? "bg-[#FEF2F2] text-[#B42318]"
+                            : "bg-[#FEF3C7] text-[#B45309]"
                     }`}
                   >
-                    {ready
-                      ? copy.readyToApply
-                      : blocked
-                        ? copy.blockedLabel
-                        : copy.itemsNeeded(s.missing_count + s.uncertain_count)}
+                    {!hasCitizenInput
+                      ? uiCopy.schemeCheckCta
+                      : ready
+                        ? copy.readyToApply
+                        : blocked
+                          ? copy.blockedLabel
+                          : copy.itemsNeeded(s.missing_count + s.uncertain_count)}
                   </span>
+                </button>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[#ECE9DF] pt-2.5">
                   <span className="truncate font-mono text-[10px] font-semibold text-[#6B7280]">
                     v{s.rule_version}
                   </span>
+                  <a
+                    href={s.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0041CA] hover:underline"
+                  >
+                    <span>{uiCopy.officialSiteLink}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                  </a>
                 </div>
-              </a>
+              </div>
             );
           })}
         </div>
