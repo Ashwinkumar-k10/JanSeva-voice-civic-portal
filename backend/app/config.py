@@ -1,5 +1,6 @@
 """Startup configuration validation and adapter mode detection."""
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     app_name: str = "JanSeva — Voice-Native Welfare Recovery"
     app_version: str = "1.0.0"
     port: int = 3000
-    database_path: str = "data/janseva.db"
+    database_path: str = "/tmp/janseva.db" if os.getenv("VERCEL") else "data/janseva.db"
     fixtures_dir: str = str(Path(__file__).resolve().parent.parent / "fixtures")
     solver_timeout_ms: int = 450
     max_upload_bytes: int = 2_097_152  # 2 MB bounded upload

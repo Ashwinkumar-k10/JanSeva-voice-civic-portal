@@ -1,4 +1,4 @@
-name: Verify Build, Tests & Live App
+name: CI / CT — Build, Tests & Live E2E Verification
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  ci-and-ct:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,10 +16,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run Python Test Suite
+      - name: CI — Python Unit, Security & Optimality Tests
         run: |
           pip install -r backend/requirements.txt
           pytest -v backend/tests
+          python -c "import api.index; assert api.index.app is not None; print('Vercel entrypoint OK')"
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -28,13 +29,13 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Build Frontend (TypeScript + Vite)
+      - name: CI — Frontend Typecheck & Production Build
         run: |
           cd frontend
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Start Unified App & Verify Endpoints (Zero .env / Zero Keys)
+      - name: CT — Live Server Smoke, Benchmark & Full E2E Pipeline
         run: |
           cd backend
           uvicorn app.main:app --host 127.0.0.1 --port 3000 &
@@ -52,3 +53,43 @@ jobs:
           curl -fsS http://127.0.0.1:3000/api/health | grep -q '"status":"ok"'
           curl -fsS http://127.0.0.1:3000/ | grep -q 'JanSeva'
           curl -fsS http://127.0.0.1:3000/api/benchmark | grep -q '"janseva_distinct_actions":2'
+
+          python - << 'PY'
+          import json
+          import urllib.request
+
+          BASE = "http://127.0.0.1:3000"
+
+          def call(method, path, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              headers = {"Content-Type": "application/json"} if body is not None else {}
+              req = urllib.request.Request(f"{BASE}{path}", data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return r.read()
+
+          sess = json.loads(call("POST", "/api/sessions", {"language": "en"}))
+          sid = sess["session_id"]
+
+          # Ambiguity guard + monthly confirmation
+          r1 = json.loads(call("POST", f"/api/sessions/{sid}/voice", {"text": "My income is 8000 and I have 2 acres of land", "language": "en"}))
+          assert len(r1["pending_clarifications"]) >= 1
+          r2 = json.loads(call("POST", f"/api/sessions/{sid}/voice", {"text": "Monthly 8000", "language": "en"}))
+          assert r2["facts"]["annual_income_inr"]["value"] == 96000
+
+          # Notice diagnostic
+          r3 = json.loads(call("POST", f"/api/sessions/{sid}/notice", {"fixture_id": "notice_madurai_patta", "consent_given": True}))
+          assert r3["rejection_diagnosis"] is not None
+
+          # Complete checklist, confirm, and verify PDF + JSON export
+          s_now = r3
+          for act in s_now["resolution_plan"]["ordered_actions"]:
+              if act.get("document_id"):
+                  s_now = json.loads(call("POST", f"/api/sessions/{sid}/documents", {"document_id": act["document_id"], "available": True}))
+          call("POST", f"/api/sessions/{sid}/confirm", {"expected_state_version": s_now["state_version"], "citizen_confirmed": True})
+
+          pdf = call("GET", f"/api/sessions/{sid}/export/pdf")
+          assert pdf.startswith(b"%PDF") and len(pdf) > 1000
+          pkt = json.loads(call("GET", f"/api/sessions/{sid}/export"))
+          assert pkt["readiness_percent"] == 100 and pkt["packet_version"].startswith("v")
+          print("CT E2E Pipeline PASSED (PDF bytes:", len(pdf), ")")
+          PY
