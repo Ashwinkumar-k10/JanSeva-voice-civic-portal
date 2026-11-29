@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/citizenview.tsx","./src/components/dependencygraph.tsx","./src/components/jansevalogo.tsx","./src/components/sitefooter.tsx","./src/components/topbar.tsx","./src/hooks/usevoiceengine.ts","./src/types/api.ts","./src/utils/i18n.ts"],"version":"5.9.3"}

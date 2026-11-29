@@ -1,0 +1,16 @@
+services:
+  janseva:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATABASE_PATH=/app/data/janseva.db
+    volumes:
+      - janseva_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  janseva_data:

@@ -1,0 +1,328 @@
+{
+  "catalog_version": "2026.11-tn-v1",
+  "last_verified": "2026-11-20",
+  "documents": {
+    "identity_proof": {
+      "id": "identity_proof",
+      "label": "Identity Proof (Masked Synthetic ID)",
+      "label_ta": "அடையாளச் சான்று",
+      "label_tanglish": "Identity Proof (ID Card)",
+      "label_te": "గుర్తింపు కార్డు (ID ప్రూఫ్)",
+      "label_hi": "पहचान पत्र (ID प्रूफ)",
+      "obtainable": true,
+      "cost": 1.0,
+      "prerequisites": [],
+      "channel": "e-Sevai / DigiLocker Verified ID"
+    },
+    "income_certificate": {
+      "id": "income_certificate",
+      "label": "Revenue Income Certificate",
+      "label_ta": "வருமானச் சான்றிதழ்",
+      "label_tanglish": "Income Certificate (Varumaana Saandru)",
+      "label_te": "ఆదాయ ధృవీకరణ పత్రం",
+      "label_hi": "आय प्रमाण पत्र",
+      "obtainable": true,
+      "cost": 1.0,
+      "prerequisites": ["identity_proof"],
+      "channel": "Taluk e-Sevai Revenue Portal"
+    },
+    "residence_proof": {
+      "id": "residence_proof",
+      "label": "Residence / Smart Ration Card Proof",
+      "label_ta": "இருப்பிட / குடும்ப அட்டை சான்று",
+      "label_tanglish": "Ration Card / Residence Proof",
+      "label_te": "నివాస / రేషన్ కార్డు పత్రం",
+      "label_hi": "निवास / राशन कार्ड प्रमाण",
+      "obtainable": true,
+      "cost": 1.0,
+      "prerequisites": ["identity_proof"],
+      "channel": "TNPDS / Taluk e-Sevai Centre"
+    },
+    "ration_card_alt": {
+      "id": "ration_card_alt",
+      "label": "Accepted Alternative Residence Proof (Voter ID / Utility)",
+      "label_ta": "மாற்று இருப்பிடச் சான்று",
+      "label_tanglish": "Alt Residence Proof (Voter ID / EB Bill)",
+      "label_te": "ప్రత్యామ్నాయ నివాస పత్రం (ఓటర్ ఐడి)",
+      "label_hi": "वैकल्पिक निवास प्रमाण (वोटर आईडी / बिजली बिल)",
+      "obtainable": true,
+      "cost": 1.0,
+      "prerequisites": ["identity_proof"],
+      "channel": "Authorized CSC / e-Sevai Counter"
+    },
+    "patta_chitta_corrected": {
+      "id": "patta_chitta_corrected",
+      "label": "Corrected Patta / Chitta Land Record (Survey Match)",
+      "label_ta": "சரிசெய்யப்பட்ட பட்டா / சிட்டா ஆவணம்",
+      "label_tanglish": "Corrected Patta / Chitta Survey Record",
+      "label_te": "సవరించిన పట్టా / చిట్టా భూమి రికార్డు",
+      "label_hi": "सुधारा हुआ पट्टा / चिट्टा भूमि रिकॉर्ड",
+      "obtainable": true,
+      "cost": 1.0,
+      "prerequisites": ["identity_proof"],
+      "channel": "Tamil Nilam / VAO & Taluk Surveyor Desk"
+    }
+  },
+  "tamil_nadu_schemes": [
+    {
+      "id": "uzhavar_pathukappu",
+      "name": "CM's Uzhavar Pathukappu Thittam (Farmer Security)",
+      "name_ta": "முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம்",
+      "name_tanglish": "Uzhavar Pathukappu Thittam (Farmer Security)",
+      "name_te": "ముఖ్యమంత్రి రైతు భద్రత పథకం (ఉళవర్)",
+      "name_hi": "मुख्यमंत्री किसान सुरक्षा योजना (उझवर)",
+      "source_url": "https://www.tn.gov.in/scheme/data_view/6851",
+      "rule_version": "2026.1-tn",
+      "effective_date": "2026-04-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "uz_farmer_land",
+          "label": "Smallholder Cultivable Land (<= 5.0 acres)",
+          "fact_key": "land_holding_acres",
+          "operator": "<=",
+          "threshold": 5.0,
+          "substantive": true,
+          "rule_reference": "TN-UPT-Sec-2.1"
+        },
+        {
+          "id": "uz_income_cap",
+          "label": "Annual Family Income <= Rs. 1,20,000",
+          "fact_key": "annual_income_inr",
+          "operator": "<=",
+          "threshold": 120000,
+          "substantive": true,
+          "rule_reference": "TN-UPT-Sec-2.3"
+        },
+        {
+          "id": "uz_survey_match",
+          "label": "Patta/Chitta Survey Number Matches Application",
+          "fact_key": "patta_survey_consistent",
+          "operator": "==",
+          "threshold": true,
+          "substantive": false,
+          "rule_reference": "TN-UPT-Doc-Patta"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "uz_doc_income",
+          "label": "Income Certificate",
+          "rule_reference": "TN-UPT-Doc-01",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "uz_doc_patta",
+          "label": "Verified Patta / Chitta Land Record",
+          "rule_reference": "TN-UPT-Doc-02",
+          "any_of": ["patta_chitta_corrected"]
+        },
+        {
+          "id": "uz_doc_residence",
+          "label": "Residence Proof (Ration Card / Nativity)",
+          "rule_reference": "TN-UPT-Doc-03",
+          "any_of": ["residence_proof", "ration_card_alt"]
+        },
+        {
+          "id": "uz_doc_id",
+          "label": "Identity Proof",
+          "rule_reference": "TN-UPT-Doc-04",
+          "any_of": ["identity_proof"]
+        }
+      ]
+    },
+    {
+      "id": "pm_kisan_tn",
+      "name": "PM-KISAN Samman Nidhi (TN Verification)",
+      "name_ta": "பிரதமர் கிசான் சம்மான் நிதி (தமிழ்நாடு)",
+      "name_tanglish": "PM-KISAN Farmer Support",
+      "name_te": "పీఎం-కిసాన్ సమ్మాన్ నిధి",
+      "name_hi": "पीएम-किसान सम्मान निधि योजना",
+      "source_url": "https://pmkisan.gov.in/",
+      "rule_version": "2026.2-central",
+      "effective_date": "2026-01-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "pm_land_positive",
+          "label": "Active Agricultural Landholding (> 0 acres)",
+          "fact_key": "land_holding_acres",
+          "operator": ">",
+          "threshold": 0.0,
+          "substantive": true,
+          "rule_reference": "PMK-Guideline-1.1"
+        },
+        {
+          "id": "pm_survey_match",
+          "label": "Land Record Survey Number Verified",
+          "fact_key": "patta_survey_consistent",
+          "operator": "==",
+          "threshold": true,
+          "substantive": false,
+          "rule_reference": "PMK-Land-Sync-2.4"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "pm_doc_patta",
+          "label": "Corrected Patta / Chitta Record",
+          "rule_reference": "PMK-Doc-01",
+          "any_of": ["patta_chitta_corrected"]
+        },
+        {
+          "id": "pm_doc_id",
+          "label": "Identity Proof (Masked e-KYC)",
+          "rule_reference": "PMK-Doc-02",
+          "any_of": ["identity_proof"]
+        },
+        {
+          "id": "pm_doc_residence",
+          "label": "Residence Proof",
+          "rule_reference": "PMK-Doc-03",
+          "any_of": ["residence_proof"]
+        }
+      ]
+    },
+    {
+      "id": "kmut_tn",
+      "name": "Kalaignar Magalir Urimai Thogai (KMUT)",
+      "name_ta": "கலைஞர் மகளிர் உரிமைத் தொகைத் திட்டம்",
+      "name_tanglish": "Magalir Urimai Thogai (KMUT)",
+      "name_te": "కలైజ్ఞర్ మహిళా హక్కుల సహాయ పథకం",
+      "name_hi": "कलैगनार महिला अधिकार सहायता योजना",
+      "source_url": "https://kmut.tn.gov.in/",
+      "rule_version": "2026.1-tn",
+      "effective_date": "2026-04-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "kmut_income_cap",
+          "label": "Annual Family Income <= Rs. 2,50,000",
+          "fact_key": "annual_income_inr",
+          "operator": "<=",
+          "threshold": 250000,
+          "substantive": true,
+          "rule_reference": "KMUT-Rule-3.1"
+        },
+        {
+          "id": "kmut_woman_head",
+          "label": "Eligible Woman Head in Household",
+          "fact_key": "has_woman_head_applicant",
+          "operator": "==",
+          "threshold": true,
+          "substantive": true,
+          "rule_reference": "KMUT-Rule-1.2"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "kmut_doc_income",
+          "label": "Income Certificate",
+          "rule_reference": "KMUT-Doc-01",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "kmut_doc_residence",
+          "label": "Residence / Smart Ration Card Proof",
+          "rule_reference": "KMUT-Doc-02",
+          "any_of": ["residence_proof", "ration_card_alt"]
+        },
+        {
+          "id": "kmut_doc_id",
+          "label": "Identity Proof",
+          "rule_reference": "KMUT-Doc-03",
+          "any_of": ["identity_proof"]
+        }
+      ]
+    }
+  ],
+  "benchmark_abc_schemes": [
+    {
+      "id": "bench_a",
+      "name": "Scheme A (Income + Residence)",
+      "name_ta": "திட்டம் A (வருமானம் + இருப்பிடம்)",
+      "name_tanglish": "Scheme A (Income + Residence)",
+      "name_te": "పథకం A (ఆదాయం + నివాసం)",
+      "name_hi": "योजना A (आय + निवास)",
+      "source_url": "synthetic://benchmark/scheme-a",
+      "rule_version": "bench-1.0",
+      "effective_date": "2026-11-01",
+      "review_date": "2026-11-29",
+      "is_synthetic_benchmark": true,
+      "eligibility_rules": [],
+      "document_clauses": [
+        {
+          "id": "a_income",
+          "label": "Income Certificate",
+          "rule_reference": "BENCH-A-1",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "a_residence",
+          "label": "Residence Proof",
+          "rule_reference": "BENCH-A-2",
+          "any_of": ["residence_proof"]
+        }
+      ]
+    },
+    {
+      "id": "bench_b",
+      "name": "Scheme B (Income + Identity)",
+      "name_ta": "திட்டம் B (வருமானம் + அடையாளம்)",
+      "name_tanglish": "Scheme B (Income + Identity)",
+      "name_te": "పథకం B (ఆదాయం + గుర్తింపు)",
+      "name_hi": "योजना B (आय + पहचान)",
+      "source_url": "synthetic://benchmark/scheme-b",
+      "rule_version": "bench-1.0",
+      "effective_date": "2026-11-01",
+      "review_date": "2026-11-29",
+      "is_synthetic_benchmark": true,
+      "eligibility_rules": [],
+      "document_clauses": [
+        {
+          "id": "b_income",
+          "label": "Income Certificate",
+          "rule_reference": "BENCH-B-1",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "b_id",
+          "label": "Identity Proof",
+          "rule_reference": "BENCH-B-2",
+          "any_of": ["identity_proof"]
+        }
+      ]
+    },
+    {
+      "id": "bench_c",
+      "name": "Scheme C (Income + Residence OR Alternative)",
+      "name_ta": "திட்டம் C (வருமானம் + இருப்பிடம் அல்லது மாற்று)",
+      "name_tanglish": "Scheme C (Income + Residence / Alt)",
+      "name_te": "పథకం C (ఆదాయం + నివాసం / ప్రత్యామ్నాయం)",
+      "name_hi": "योजना C (आय + निवास / विकल्प)",
+      "source_url": "synthetic://benchmark/scheme-c",
+      "rule_version": "bench-1.0",
+      "effective_date": "2026-11-01",
+      "review_date": "2026-11-29",
+      "is_synthetic_benchmark": true,
+      "eligibility_rules": [],
+      "document_clauses": [
+        {
+          "id": "c_income",
+          "label": "Income Certificate",
+          "rule_reference": "BENCH-C-1",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "c_residence_or_alt",
+          "label": "Residence Proof OR Accepted Alternative",
+          "rule_reference": "BENCH-C-2",
+          "any_of": ["residence_proof", "ration_card_alt"]
+        }
+      ]
+    }
+  ]
+}

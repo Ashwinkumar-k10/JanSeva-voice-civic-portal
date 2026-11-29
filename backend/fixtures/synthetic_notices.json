@@ -1,0 +1,40 @@
+{
+  "notices": [
+    {
+      "id": "patta_survey_mismatch",
+      "title": "Agriculture Subsidy Rejection Notice — Patta/Chitta Survey Mismatch",
+      "title_ta": "விவசாய மானிய நிராகரிப்பு அறிவிப்பு — பட்டா/சிட்டா சர்வே எண் முரண்பாடு",
+      "issuer": "District Agriculture & Revenue Desk (Synthetic Madurai Fixture)",
+      "citizen_masked_id": "CIT-TN-MDU-0482",
+      "raw_text": "APPLICATION REF: TN-AGRI-2026-8841\nDISTRICT: MADURAI\nAPPLICANT: SYNTHETIC CITIZEN M. SELVAM\nSTATUS: RETURNED / REJECTED\nREASON CODE: ERR_PATTA_SURVEY_MISMATCH\nREMARKS: Survey No. 42/3B in Application differs from Chitta Extract Survey No. 42/3A. Revenue Income Certificate not attached. Residence proof unverified.",
+      "extracted_fields": {
+        "application_survey_number": "42/3B",
+        "document_survey_number": "42/3A",
+        "missing_documents": ["income_certificate", "residence_proof"]
+      },
+      "reason_code": "ERR_PATTA_SURVEY_MISMATCH"
+    },
+    {
+      "id": "income_and_residence_gap",
+      "title": "KMUT & Pension Joint Verification Notice — Missing Income & Residence Proof",
+      "title_ta": "மகளிர் உரிமை மற்றும் ஓய்வூதியச் சரிபார்ப்பு — வருமானம் & இருப்பிடச் சான்று இல்லை",
+      "issuer": "e-Sevai Screening Desk (Synthetic Salem Fixture)",
+      "citizen_masked_id": "CIT-TN-SLM-0917",
+      "raw_text": "APPLICATION REF: TN-KMUT-2026-3310\nDISTRICT: SALEM\nAPPLICANT: SYNTHETIC CITIZEN K. LAKSHMI\nSTATUS: HOLD FOR DOCUMENTS\nREASON CODE: ERR_MISSING_PREREQUISITES\nREMARKS: Identity proof verified. Missing valid Revenue Income Certificate and Smart Ration Card residence proof.",
+      "extracted_fields": {
+        "missing_documents": ["income_certificate", "residence_proof"]
+      },
+      "reason_code": "ERR_MISSING_PREREQUISITES"
+    },
+    {
+      "id": "unknown_departmental_hold",
+      "title": "Special Field Officer Hold — Unmapped Administrative Code",
+      "title_ta": "கள அலுவலர் நிறுத்தம் — அறியப்படாத நிர்வாகக் காரணம்",
+      "issuer": "Taluk Grievance Desk (Synthetic Thanjavur Fixture)",
+      "citizen_masked_id": "CIT-TN-TNJ-0205",
+      "raw_text": "APPLICATION REF: TN-REV-2026-7799\nDISTRICT: THANJAVUR\nSTATUS: ON HOLD\nREASON CODE: ERR_CUSTOM_FIELD_AUDIT_99\nREMARKS: Held pending physical VAO boundary inspection under regional circular.",
+      "extracted_fields": {},
+      "reason_code": "ERR_UNKNOWN_ADMINISTRATIVE_HOLD"
+    }
+  ]
+}

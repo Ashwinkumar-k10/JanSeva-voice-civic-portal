@@ -1,0 +1,40 @@
+name: Verify Docker Compose & Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Python Test Suite
+        run: |
+          pip install -r backend/requirements.txt
+          pytest -v backend/tests
+
+      - name: Start App with Docker Compose (Zero .env / Zero Keys)
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then
+              echo "Health OK"
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/api/health | grep -q '"status":"ok"'
+          curl -fsS http://localhost:3000/ | grep -q 'JanSeva'
+          curl -fsS http://localhost:3000/api/benchmark | grep -q '"janseva_distinct_actions":2'
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs
