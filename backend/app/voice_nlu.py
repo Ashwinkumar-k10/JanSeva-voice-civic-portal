@@ -119,8 +119,8 @@ def parse_voice_utterance(
     trigger_notice_hint = False
     is_spoken_confirmation = False
 
-    # 1. Noise / low-confidence gate (only block truly unintelligible or very noisy audio)
-    if noise_level_db > 78.0 or asr_confidence < 0.35:
+    # 1. Noise / low-confidence gate (only block high noise or empty/single-char unintelligible audio)
+    if noise_level_db > 78.0 or (asr_confidence < 0.15 and len(lower.strip()) < 2):
         clar = ClarificationPrompt(
             id="clarify_noise_asr",
             fact_key="asr_retry",
