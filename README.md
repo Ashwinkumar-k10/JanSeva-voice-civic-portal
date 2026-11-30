@@ -44,8 +44,6 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 
 ### Documentation & Artifacts
 - **Technical Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- **Demo Video Script (≤ 3 min):** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
-- **Pitch Deck (8 pages):** [`docs/JanSeva_Pitch_Deck.pdf`](docs/JanSeva_Pitch_Deck.pdf)
 
 ---
 
@@ -165,9 +163,7 @@ Explore the full set of live dashboard screenshots and benchmark outputs in **[`
 │   └── package.json
 ├── docs/
 │   ├── janseva-system-architecture.png  # End-to-end system architecture diagram
-│   ├── ARCHITECTURE.md                  # Technical design & neuro-symbolic guardrails
-│   ├── DEMO_SCRIPT.md                   # <= 3 min YouTube demo walkthrough
-│   └── JanSeva_Pitch_Deck.pdf           # 8-page pitch deck
+│   └── ARCHITECTURE.md                  # Technical design & neuro-symbolic guardrails
 ├── results/
 │   ├── benchmark_ablation.png           # Ablation & measured inference latency chart
 │   ├── benchmark_results.json           # Raw measured API latencies & optimality JSON
