@@ -480,18 +480,44 @@ export function CitizenView({
         </div>
 
         <div className="mt-4 space-y-3">
-          {lastCitizenTurn && (
-            <div className="rounded-2xl bg-[#EFF4FF] px-4 py-3 text-xs font-semibold text-[#1E3A8A]">
-              <span className="mr-1.5 font-extrabold uppercase tracking-wider text-[#0041CA]">
-                {copy.youSaidLabel}
-              </span>
-              “{String(lastCitizenTurn.text)}”
-            </div>
-          )}
-
           <div className="rounded-2xl border border-[#E4E0D5] bg-[#FAF9F6] p-4">
             <p className="text-base font-bold leading-relaxed text-[#111827]">{reply}</p>
           </div>
+
+          {!diag &&
+            session.transcript_history.some(
+              (t) =>
+                t.intent === "rejection_recovery" ||
+                /subsidy|reject|form|notice|patta|mismatch|pending|blocked/i.test(String(t.text || ""))
+            ) && (
+              <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0041CA]/30 bg-[#EFF4FF] px-4 py-3">
+                <div className="text-xs font-bold text-[#1E3A8A]">
+                  {language === "hi"
+                    ? "अगला कदम: नीचे Notice Check में अपना अस्वीकृति नोटिस चुनें या अपलोड करें।"
+                    : language === "ta"
+                      ? "அடுத்த படி: கீழே உள்ள Notice Check பகுதியில் உங்கள் அறிவிப்பைச் சரிபார்க்கவும்."
+                      : "Next Step: Load or upload your rejection notice in Notice Check to diagnose the exact block."}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("notice-check")
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                  }
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#0041CA] px-3.5 text-xs font-bold text-white transition hover:bg-[#0034A3]"
+                >
+                  <span>
+                    {language === "hi"
+                      ? "Notice Check पर जाएं"
+                      : language === "ta"
+                        ? "Notice Check செல்லவும்"
+                        : "Go to Notice Check"}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
           {session.pending_clarifications.length > 0 && (
             <div className="rounded-2xl border-2 border-[#B45309]/35 bg-[#FFFBEB] p-4">
@@ -599,34 +625,7 @@ export function CitizenView({
             </div>
           )}
 
-          {/* Contextual Non-Repeating Follow-Up Questions */}
-          {followUpQuestions.length > 0 && (
-            <div className="no-print border-t border-[#ECE9DF] pt-3">
-              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
-                <Sparkles className="h-3.5 w-3.5 text-[#0041CA]" />
-                <span>{uiCopy.followUpHeading}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {followUpQuestions.map((fq, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={loading}
-                    onClick={() =>
-                      void onSubmitUtterance(fq.text, {
-                        confidence: 0.94,
-                        noiseDb: 30,
-                        source: "tap_preset",
-                      })
-                    }
-                    className="rounded-xl border border-[#D4CFC2] bg-[#FAF9F6] px-3 py-1.5 text-left text-xs font-semibold text-[#111827] transition hover:border-[#0041CA] hover:bg-[#EFF4FF]"
-                  >
-                    <span className="font-bold text-[#0041CA]">{fq.tag}:</span> “{fq.text}”
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* Contextual follow-up questions are displayed inline inside the Section 1 chat box */}
         </div>
       </section>
 

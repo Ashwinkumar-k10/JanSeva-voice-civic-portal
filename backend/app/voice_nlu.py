@@ -113,8 +113,8 @@ def parse_voice_utterance(
     trigger_notice_hint = False
     is_spoken_confirmation = False
 
-    # 1. Noise / low-confidence gate (never guess consequential fields)
-    if noise_level_db > 70.0 or asr_confidence < 0.68:
+    # 1. Noise / low-confidence gate (only block truly unintelligible or very noisy audio)
+    if noise_level_db > 78.0 or asr_confidence < 0.35:
         clar = ClarificationPrompt(
             id="clarify_noise_asr",
             fact_key="asr_retry",
@@ -212,6 +212,11 @@ def parse_voice_utterance(
             "land",
             "mismatch",
             "subsidy",
+            "form",
+            "application",
+            "notice",
+            "pending",
+            "blocked",
             "agriculture",
             "farmer",
             "vivasayam",
