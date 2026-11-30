@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -94,6 +94,11 @@ export function CitizenView({
   const [selectedNoticeId, setSelectedNoticeId] = useState("");
   const [copiedAppeal, setCopiedAppeal] = useState(false);
   const [questionBatch, setQuestionBatch] = useState<0 | 1>(0);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [session.transcript_history.length]);
 
   useEffect(() => {
     if (!selectedNoticeId && notices.length > 0) {
@@ -235,6 +240,82 @@ export function CitizenView({
               </div>
             )}
           </div>
+
+          {/* ChatGPT-style Scrollable Conversation Box */}
+          {session.transcript_history.length > 0 && (
+            <div
+              aria-label="Conversation history"
+              className="max-h-[320px] space-y-3 overflow-y-auto rounded-2xl border border-[#E4E0D5] bg-[#FAF9F6] p-4"
+            >
+              {session.transcript_history.map((turn, idx) => {
+                const isCitizen = turn.role === "citizen";
+                const msgText = isCitizen
+                  ? String(turn.text || "")
+                  : String(
+                      (language === "ta"
+                        ? turn.reply_ta
+                        : language === "tanglish"
+                          ? turn.reply_tanglish
+                          : language === "te"
+                            ? turn.reply_te
+                            : language === "hi"
+                              ? turn.reply_hi
+                              : turn.reply_en) ||
+                        turn.reply_en ||
+                        turn.text ||
+                        ""
+                    );
+                if (!msgText) return null;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex ${isCitizen ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-xs ${
+                        isCitizen
+                          ? "rounded-br-sm bg-[#0041CA] font-medium text-white"
+                          : "rounded-bl-sm border border-[#E4E0D5] bg-white font-semibold text-[#111827]"
+                      }`}
+                    >
+                      <span
+                        className={`mb-0.5 block text-[10px] font-extrabold uppercase tracking-wider ${
+                          isCitizen ? "text-white/80" : "text-[#0041CA]"
+                        }`}
+                      >
+                        {isCitizen ? copy.youSaidLabel : "JanSeva"}
+                      </span>
+                      {msgText}
+                    </div>
+                  </div>
+                );
+              })}
+              <div ref={chatEndRef} />
+            </div>
+          )}
+
+          {/* Follow-up Prompts Above Chat Input */}
+          {followUpQuestions.length > 0 && (
+            <div className="no-print flex flex-wrap items-center gap-2">
+              {followUpQuestions.map((fq, idx) => (
+                <button
+                  key={`top-fq-${idx}`}
+                  type="button"
+                  disabled={loading}
+                  onClick={() =>
+                    void onSubmitUtterance(fq.text, {
+                      confidence: 0.94,
+                      noiseDb: 30,
+                      source: "tap_preset",
+                    })
+                  }
+                  className="rounded-xl border border-[#D4CFC2] bg-[#FAF9F6] px-3 py-1.5 text-left text-xs font-semibold text-[#111827] transition hover:border-[#0041CA] hover:bg-[#EFF4FF]"
+                >
+                  <span className="font-bold text-[#0041CA]">{fq.tag}:</span> “{fq.text}”
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Text / Wispr Flow Input */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
