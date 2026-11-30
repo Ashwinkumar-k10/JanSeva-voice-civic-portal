@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageMode } from "../types/api";
 
+interface SpeechRecResultItem {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechRecResultList extends ArrayLike<SpeechRecResultItem> {
+  isFinal?: boolean;
+}
+
 interface SpeechRecResultEvent {
-  results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>>;
+  results: ArrayLike<SpeechRecResultList>;
 }
 
 interface SpeechRecInstance {
@@ -195,18 +204,34 @@ export function useVoiceEngine(
 
     let finalStr = "";
     let finalConf = 0.92;
+    let submitted = false;
 
     rec.onresult = (event) => {
       let combined = "";
+      let hasFinal = false;
       for (let i = 0; i < event.results.length; i++) {
-        const alt = event.results[i][0];
+        const res = event.results[i];
+        const alt = res?.[0];
         if (alt) {
           combined += alt.transcript + " ";
           if (alt.confidence > 0) finalConf = alt.confidence;
         }
+        if (res?.isFinal) {
+          hasFinal = true;
+        }
       }
       finalStr = combined.trim();
       setInterimText(finalStr);
+      if (hasFinal && finalStr && !submitted) {
+        submitted = true;
+        setInterimText("");
+        onFinalRef.current(finalStr, finalConf);
+        try {
+          rec.stop();
+        } catch {
+          // ignore stop errors
+        }
+      }
     };
 
     rec.onerror = (err) => {
@@ -221,8 +246,10 @@ export function useVoiceEngine(
     rec.onend = () => {
       setIsListening(false);
       cleanupAudioInput();
-      if (finalStr) {
-        onFinalRef.current(finalStr, finalConf);
+      if (!submitted && finalStr.trim()) {
+        submitted = true;
+        setInterimText("");
+        onFinalRef.current(finalStr.trim(), finalConf);
       }
     };
 
