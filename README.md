@@ -8,16 +8,26 @@
   <a href="https://jan-seva-voice-civic-portal-qfxt.vercel.app">
     <img src="https://img.shields.io/badge/Live%20Demo-Vercel-0041CA?style=for-the-badge&logo=vercel" alt="Live Demo on Vercel" />
   </a>
+  <a href="docs/janseva-demo.mp4">
+    <img src="https://img.shields.io/badge/Watch%20Demo-2m%2050s%20Video-047857?style=for-the-badge&logo=youtube" alt="Watch Demo Video" />
+  </a>
+  <a href="https://github.com/Ashwinkumar-k10/JanSeva-voice-civic-portal/actions">
+    <img src="https://img.shields.io/badge/CI%20%2F%20CT-Passing%20(E2E)-047857?style=for-the-badge&logo=githubactions" alt="CI/CT Passing" />
+  </a>
   <img src="https://img.shields.io/badge/Architecture-Neuro--Symbolic-0041CA?style=for-the-badge" alt="Neuro-Symbolic Architecture" />
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20TA%20%7C%20Tanglish%20%7C%20TE%20%7C%20HI-047857?style=for-the-badge" alt="5 Languages" />
   <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLite%20WAL-111827?style=for-the-badge" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-0041CA?style=for-the-badge" alt="React TypeScript" />
   <img src="https://img.shields.io/badge/Tests-12%20Passed%20(pytest)-047857?style=for-the-badge" alt="Tests Passing" />
   <img src="https://img.shields.io/badge/API%20Keys-Zero--Key%20Local%20Mode-111827?style=for-the-badge" alt="Zero-Key Mode" />
-  <img src="https://img.shields.io/badge/License-MIT-047857?style=for-the-badge" alt="MIT License" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-047857?style=for-the-badge" alt="MIT License" />
+  </a>
 </p>
 
 ---
+
+> **The Problem:** Millions of rural welfare applications are rejected over minor paperwork mismatches—like a 1-character Patta survey conflict or an ambiguous income unit—forcing citizens through 5–7 redundant office visits across schemes.
 
 **JanSeva** helps smallholder farmers, rural women, daily-wage workers, students, and senior citizens turn welfare application rejections and fragmented paperwork into an **exact, minimum-step, evidence-backed recovery plan**—by speaking or chatting naturally in **English, Tamil (`தமிழ்`), Tanglish, Telugu (`తెలుగు`), or Hindi (`हिन्दी`)**.
 
@@ -72,6 +82,11 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 
 ### Option 1 — Live Hosted App (Instant, No Setup)
 Open **[https://jan-seva-voice-civic-portal-qfxt.vercel.app](https://jan-seva-voice-civic-portal-qfxt.vercel.app)** directly in your browser — no installation, `.env`, or API keys required.
+
+**Try It in 60 Seconds (or watch the [2m 50s Voiced & Captioned Demo Video](docs/janseva-demo.mp4) | [Subtitles `.srt`](docs/janseva-demo.srt)):**
+1. **Voice / Chat Intake:** Tap the microphone or type `"My agriculture subsidy was rejected because of a Patta mismatch, family income is 1 lakh"`, then confirm **Annual income** on the Ambiguity Guard turn.
+2. **Notice Check:** Click **Load Sample Notice** (or upload `demo_notices/01_patta_survey_mismatch.pdf`) to pinpoint the exact `108/2B` vs `108/2A` conflict and copy the drafted VAO request letter.
+3. **Action Plan & Slip:** Check off the deduplicated steps, explore the **Interactive Welfare Dependency Graph**, and click **Confirm Everything Is Correct → Download Printable Slip (PDF)**.
 
 ### Option 2 — Docker Compose (Recommended Local)
 ```bash
@@ -142,7 +157,8 @@ Explore the full set of live dashboard screenshots and benchmark outputs in **[`
 ## Repository Structure
 
 ```text
-├── .github/workflows/docker-verify.yml  # CI: pytest + Docker Compose verification
+├── .github/workflows/docker-verify.yml  # CI/CT: pytest + Docker Compose + Playwright UI E2E + Live API E2E
+├── api/                                 # Vercel serverless FastAPI entrypoint
 ├── backend/
 │   ├── app/
 │   │   ├── main.py                      # FastAPI app & unified static + API routes
@@ -165,10 +181,12 @@ Explore the full set of live dashboard screenshots and benchmark outputs in **[`
 │   │   └── utils/i18n.ts                # 5-language UI copy & dynamic follow-up bank
 │   └── package.json
 ├── docs/
+│   ├── janseva-demo.mp4                 # 2m 50s voiced & captioned end-to-end demo video
+│   ├── janseva-demo.srt                 # Synced subtitle track (User, JanSeva, Narrator)
 │   ├── janseva-system-architecture.png  # End-to-end system architecture diagram
 │   └── ARCHITECTURE.md                  # Technical design & neuro-symbolic guardrails
 ├── results/
-│   ├── benchmark_ablation.png           # Ablation & measured inference latency chart
+│   ├── janseva_empirical_benchmarks.png # 4-panel empirical evaluation, ablation & latency chart
 │   ├── benchmark_results.json           # Raw measured API latencies & optimality JSON
 │   ├── 01_clean_landing_and_schemes.png # Pre-input gated landing & scheme cards
 │   ├── 02_chatbot_ambiguity_and_followups.png
