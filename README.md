@@ -37,10 +37,10 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 | :--- | :--- | :--- |
 | **1. Citizen Interaction Layer** | Voice, Typed Chat, Quick Chips | Supports **5 languages** (`English`, `தமிழ்`, `Tanglish`, `తెలుగు`, `हिन्दी`), starter questions, and the interactive Official Scheme Directory. |
 | **2. Frontend Web App** | `CitizenView.tsx`, `useVoiceEngine.ts`, `DependencyGraph.tsx`, `i18n.ts` | React + TypeScript + Tailwind CSS UI with zero-clutter pre-input gating (`hasCitizenInput`), dynamic non-repeating follow-ups, and 3 core views (*Speak*, *Diagnose*, *Action Plan*). |
-| **3. Voice & Input Processing** | `voice_nlu.py`, `tts.py` | Web Speech API / Wispr Flow dictation, `edge-tts` neural audio + dual LRU cache (`256` server / `64` client) + `SpeechSynthesis` fallback, spoken number normalization, monthly/annual **Ambiguity Guard**, and direct intent routing. |
-| **4. Neuro-Symbolic Reasoning Core** | `eligibility.py`, `solver.py`, `ocr_recovery.py` | **A. Eligibility Engine** (4 strict states: `SATISFIED`, `MISSING`, `UNCERTAIN`, `UNSATISFIED` across *Uzhavar Pathukappu*, *PM-KISAN*, *KMUT*); **B. Welfare Dependency Graph** (AND/OR shared requirements); **C. Minimum-Step Solver** (exact branch-and-bound, 5→2 benchmark, cycle detection); **D. Document & Rejection Recovery** (PDF/TXT/PNG/JPG parsing, Patta-Chitta mismatch detection, prompt-injection sanitization, VAO appeal draft). |
+| **3. Voice & Input Processing** | `voice_nlu.py`, `tts.py`, `main.py` | Web Speech API / Wispr Flow / optional on-prem `faster-whisper` (`POST /api/asr/transcribe`), `edge-tts` neural audio + dual LRU cache (`256` server / `64` client) + `SpeechSynthesis` fallback, spoken number normalization, monthly/annual **Ambiguity Guard**, conversational greetings/identity NLU, and direct intent routing. |
+| **4. Neuro-Symbolic Reasoning Core** | `eligibility.py`, `solver.py`, `ocr_recovery.py` | **A. Eligibility Engine** (4 strict states across **6 schemes**: *Uzhavar Pathukappu*, *PM-KISAN*, *KMUT*, *PM-SYM*, *PMAY-G*, *NSAP*); **B. Welfare Dependency Graph** (AND/OR shared requirements); **C. Minimum-Step Solver** (exact branch-and-bound, 5→2 benchmark, cycle detection); **D. Document & Rejection Recovery** (PDF/TXT/PNG/JPG + built-in `tesseract-ocr` `eng+tam+hin`, Patta-Chitta mismatch detection, prompt-injection sanitization, VAO appeal draft). |
 | **5. State, Confirmation & Export** | `store.py`, `export_pdf.py`, `contracts.py` | SQLite (WAL mode) with monotonic `state_version`, stale confirmation guards (`409 Conflict` / `403 Forbidden`), version-locked **PDF Action Slip** (ReportLab), `@media print` Action Sheet, and structured JSON packet. |
-| **6. Operations, Validation & Deployment** | `main.py`, `Dockerfile`, `docker-compose.yml`, `.github/workflows` | FastAPI + Uvicorn + Pydantic v2, Zero-Key Local Mode, `ENABLE_REAL_GOVT_SUBMISSION=false` safety lock, **12 passed** backend tests (`pytest`), clean frontend build, and `< 20 ms` p95 reasoning latency. |
+| **6. Operations, Validation & Deployment** | `main.py`, `Dockerfile`, `docker-compose.yml`, `.github/workflows` | FastAPI + Uvicorn + Pydantic v2, Zero-Key Local Mode, `ENABLE_REAL_GOVT_SUBMISSION=false` safety lock, **12 passed** backend tests (`pytest`), **Playwright UI E2E** + **CT live API E2E**, and live on Vercel. |
 
 ### Documentation & Artifacts
 - **Technical Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
@@ -54,7 +54,7 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 ### 1. Multilingual Voice & Chatbot Experience
 - **5-Language Instant Switching:** Switches 100% of UI copy, scheme names, office desks, dependency graph nodes, and neural voice playback across **English, தமிழ், Tanglish, తెలుగు, and हिन्दी**.
 - **Clean Pre-Input Gating:** Step 2 (Diagnosis) and Step 3 (Action Plan) remain hidden until the citizen speaks, types, or clicks a scheme card (`Check This Scheme`), preventing premature `0%` mock progress bars.
-- **Chatbot Follow-Up Loop:** Each assistant response surfaces contextual, non-repeating follow-up question cards (`getDynamicFollowUps`) plus a **"Show Different Questions"** toggle—supporting both **voice** (Web Speech API / Wispr Flow) and **typed chat** interchangeably.
+- **ChatGPT-Style Scrollable Voice & Chat Box:** Both voice transcripts (submitted automatically on `isFinal`) and typed messages appear inside a scrollable conversation thread (`max-h-[320px]`) with inline non-repeating follow-up question cards (`getDynamicFollowUps`) and a **"Show Different Questions"** toggle.
 
 ### 2. Safety-First NLU & Ambiguity Guard
 - **No Silent Guessing:** Ambiguous utterances (e.g., `"My income is 8000"`) trigger a mandatory monthly vs. annual clarification turn before evaluating scheme eligibility.
@@ -65,7 +65,7 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 - Treats all uploaded notice text strictly as untrusted data (`sanitize_untrusted_text`), highlights exact conflicts (`Survey No. 42/3B vs. 42/3A`), generates a 1-click **Copy VAO Request Letter**, and honestly discloses `ERR_IMAGE_OCR_UNCONFIGURED` when host OCR is unavailable.
 
 ### 4. Exact Minimum-Step Solver & Verified Exports
-- Merges overlapping paperwork across **CM's Uzhavar Pathukappu Thittam**, **PM-KISAN Samman Nidhi**, and **Kalaignar Magalir Urimai Thogai (KMUT)** into the minimum distinct steps.
+- Merges overlapping paperwork across **6 State & Central schemes** (**CM's Uzhavar Pathukappu Thittam**, **PM-KISAN Samman Nidhi**, **Kalaignar Magalir Urimai Thogai (KMUT)**, **PM-SYM Worker Pension**, **PMAY-G Rural Housing**, and **NSAP Old Age Pension**) into the minimum distinct steps.
 - Includes an interactive **Welfare Dependency Graph**, a **Checklist Progress Ring** *(document completeness only — final approval rests with government officers)*, **Download Printable Slip (PDF)**, **Print Action Sheet** (`@media print` native Indic script CSS), and **JSON Packet Export**.
 
 ---
@@ -184,6 +184,6 @@ Explore the full set of live dashboard screenshots and benchmark outputs in **[`
 ---
 
 ## Honest Scope & Guardrails
-- **Voice Input:** Live microphone transcription uses browser Web Speech API or optional Wispr Flow dictation; typed chat fallback is always available.
-- **Image OCR:** Selectable PDFs, `.txt`, and PNG/JPEG metadata work out of the box; image-only scans require `tesseract` on the host (`Dockerfile` / local OS) or escalate cleanly with `ERR_IMAGE_OCR_UNCONFIGURED`.
+- **Voice Input:** Live microphone transcription uses browser Web Speech API, Wispr Flow dictation, or the optional on-premises `POST /api/asr/transcribe` (`faster-whisper`) endpoint; typed chat fallback is always available.
+- **Image OCR:** Selectable PDFs, `.txt`, and PNG/JPEG metadata work out of the box; `Dockerfile` bakes in `tesseract-ocr` (`eng+tam+hin`) for offline container OCR, while serverless environments without Tesseract disclose `ERR_IMAGE_OCR_UNCONFIGURED`.
 - **No Fabricated Submissions:** Automated submission to live government portals is disabled by design (`ENABLE_REAL_GOVT_SUBMISSION=false`). Exported PDFs/JSON packets carry explicit verification disclosures.
