@@ -130,17 +130,63 @@ export default function App() {
     }
   };
 
+  const recoverSessionAndReplay = async (base: WorkflowSession): Promise<WorkflowSession> => {
+    let cur = await api.createSession(base.active_mode, base.language);
+    if (base.rejection_diagnosis?.notice_id && base.rejection_diagnosis.notice_id !== "uploaded_notice") {
+      try {
+        cur = await api.submitNoticePreset(cur.session_id, base.rejection_diagnosis.notice_id, true);
+      } catch {
+        // Ignore if notice_id was synthetic upload
+      }
+    }
+    for (const d of base.available_documents) {
+      if (d !== "identity_proof") {
+        cur = await api.updateDocument(cur.session_id, {
+          document_id: d,
+          available: true,
+          obtainable: true,
+          expected_state_version: cur.state_version,
+        });
+      }
+    }
+    return cur;
+  };
+
   const handleToggleDocument = async (docId: string, available: boolean) => {
     if (!session) return;
     setLoading(true);
     setErrorBanner(null);
     try {
-      const updated = await api.updateDocument(session.session_id, {
-        document_id: docId,
-        available,
-        obtainable: true,
-        expected_state_version: session.state_version,
-      });
+      let updated: WorkflowSession;
+      try {
+        updated = await api.updateDocument(session.session_id, {
+          document_id: docId,
+          available,
+          obtainable: true,
+          expected_state_version: session.state_version,
+        });
+      } catch (innerErr) {
+        const msg = innerErr instanceof Error ? innerErr.message : "";
+        if (msg.includes("404") || msg.toLowerCase().includes("not found")) {
+          const recovered = await recoverSessionAndReplay(session);
+          updated = await api.updateDocument(recovered.session_id, {
+            document_id: docId,
+            available,
+            obtainable: true,
+            expected_state_version: recovered.state_version,
+          });
+        } else if (msg.includes("409") || msg.toLowerCase().includes("stale")) {
+          const latest = await api.getSession(session.session_id);
+          updated = await api.updateDocument(latest.session_id, {
+            document_id: docId,
+            available,
+            obtainable: true,
+            expected_state_version: latest.state_version,
+          });
+        } else {
+          throw innerErr;
+        }
+      }
       setSession(updated);
       void voice.speakSmart(pickSpeechBundle(updated), language);
     } catch (err) {
@@ -155,7 +201,21 @@ export default function App() {
     setLoading(true);
     setErrorBanner(null);
     try {
-      const updated = await api.confirmPlan(session.session_id, session.state_version);
+      let updated: WorkflowSession;
+      try {
+        updated = await api.confirmPlan(session.session_id, session.state_version);
+      } catch (innerErr) {
+        const msg = innerErr instanceof Error ? innerErr.message : "";
+        if (msg.includes("404") || msg.toLowerCase().includes("not found")) {
+          const recovered = await recoverSessionAndReplay(session);
+          updated = await api.confirmPlan(recovered.session_id, recovered.state_version);
+        } else if (msg.includes("409") || msg.toLowerCase().includes("stale")) {
+          const latest = await api.getSession(session.session_id);
+          updated = await api.confirmPlan(latest.session_id, latest.state_version);
+        } else {
+          throw innerErr;
+        }
+      }
       setSession(updated);
       void voice.speakSmart(pickSpeechBundle(updated), language);
     } catch (err) {
