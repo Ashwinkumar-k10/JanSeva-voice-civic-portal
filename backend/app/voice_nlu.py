@@ -25,6 +25,12 @@ _SPOKEN_PHRASE_MAP: list[tuple[str, str]] = [
     ("eight thousand", "8000"),
     ("five thousand", "5000"),
     ("one lakh", "100000"),
+    ("one lahk", "100000"),
+    ("1 lahk", "100000"),
+    ("i lakh", "100000"),
+    ("i lahk", "100000"),
+    ("ek lakh", "100000"),
+    ("ek lahk", "100000"),
     ("two lakhs", "200000"),
     ("two lakh", "200000"),
     ("oru latcham", "100000"),
@@ -343,7 +349,7 @@ def parse_voice_utterance(
     if money_match:
         raw_amount = int(money_match.group(1).replace(",", ""))
     else:
-        lakh_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|లక్ష|लाख|லட்சம்)", lower)
+        lakh_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|lahk|లక్ష|लाख|லட்சம்)", lower)
         k_match = re.search(r"(\d+(?:\.\d+)?)\s*k\b", lower)
         if lakh_match:
             raw_amount = int(float(lakh_match.group(1)) * 100000)
@@ -523,6 +529,34 @@ def parse_voice_utterance(
             )
 
     # 7. Helpful conversational replies across ALL 5 languages
+    stripped_clean = re.sub(r"[!?. ,]+", " ", lower).strip()
+    is_greeting = stripped_clean in {
+        "hi",
+        "hello",
+        "hey",
+        "hii",
+        "vanakkam",
+        "namaste",
+        "namaskaram",
+        "வணக்கம்",
+        "नमस्ते",
+        "నమస్కారం",
+    }
+    is_identity_query = any(
+        k in lower
+        for k in [
+            "who are u",
+            "who are you",
+            "what are you",
+            "what can you do",
+            "what do you do",
+            "who r u",
+            "நீங்கள் யார்",
+            "आप कौन हैं",
+            "మీరు ఎవరు",
+        ]
+    )
+
     if clarifications:
         c = clarifications[0]
         reply_en, reply_ta, reply_tanglish, reply_te, reply_hi = (
@@ -533,6 +567,20 @@ def parse_voice_utterance(
             c.question_hi,
         )
         next_stage = WorkflowStage.CLARIFY
+    elif is_identity_query:
+        reply_en = "I'm JanSeva, your multilingual welfare recovery assistant! I check eligibility across 6 schemes (Uzhavar Pathukappu, PM-KISAN, KMUT, PM-SYM, PMAY-G, NSAP), diagnose rejection notices, and build a minimum-step action plan. Tell me about a rejected application or your yearly income."
+        reply_ta = "நான் ஜன்சேவா — உங்கள் நலத்திட்ட வழிகாட்டி! 6 திட்டங்களுக்கான தகுதியைச் சரிபார்க்கவும், நிராகரிப்பு அறிவிப்புகளைப் படிக்கவும், எளிய செயல் திட்டம் உருவாக்கவும் உதவுவேன்."
+        reply_tanglish = "Naan JanSeva, unga welfare assistant! 6 schemes eligibility check, rejection notice diagnosis, and simple action plan ready pannuven."
+        reply_te = "నేను జనసేవ, మీ సంక్షేమ సహాయకుడిని! 6 పథకాల అర్హత తనిఖీ, తిరస్కరణ నోటీసు నిర్ధారణ మరియు దశలవారీ కార్యాచరణ ప్రణాళికను అందిస్తాను."
+        reply_hi = "मैं जनसेवा हूँ, आपका कल्याण सहायक! मैं 6 सरकारी योजनाओं की पात्रता जांचने, अस्वीकृति नोटिस समझने और सरल कार्य-योजना बनाने में मदद करता हूँ।"
+        next_stage = WorkflowStage.UNDERSTAND
+    elif is_greeting:
+        reply_en = "Hello! Welcome to JanSeva. Tell me what happened to your benefit application (for example, a Patta mismatch or missing document), or share your yearly family income to get started."
+        reply_ta = "வணக்கம்! ஜன்சேவாவிற்கு வரவேற்கிறோம். உங்கள் விண்ணப்பத்தில் என்ன பிரச்சனை அல்லது உங்கள் குடும்ப ஆண்டு வருமானம் என்ன என்பதைச் சொல்லுங்கள்."
+        reply_tanglish = "Vanakkam! JanSeva-kku varaverkirom. Unga application-la enna issue, illa kudumba annual income sollunga."
+        reply_te = "నమస్కారం! జనసేవకు స్వాగతం. మీ దరఖాస్తులో ఉన్న సమస్య లేదా మీ కుటుంబ వార్షిక ఆదాయం చెప్పండి."
+        reply_hi = "नमस्ते! जनसेवा में आपका स्वागत है। अपने आवेदन की समस्या (जैसे पट्टा या दस्तावेज़ की कमी) या परिवार की सालाना आय बताएं।"
+        next_stage = WorkflowStage.UNDERSTAND
     elif is_spoken_confirmation:
         reply_en = "Thank you! Your checklist is confirmed and ready to download below."
         reply_ta = "நன்றி! உங்கள் செயல் திட்டம் உறுதிப்படுத்தப்பட்டது, கீழே பதிவிறக்கலாம்."
@@ -627,9 +675,13 @@ def parse_voice_utterance(
             )
             next_stage = WorkflowStage.CLARIFY
         else:
+            inc_val = (
+                extracted_facts.get("annual_income_inr") or current_facts.get("annual_income_inr")
+            )
+            inc_str = f" (Rs. {int(inc_val.value):,}/year)" if inc_val and isinstance(inc_val.value, (int, float)) else ""
             reply_en = (
-                "I updated your case details and built your minimum-step action checklist below. "
-                "You can also attach or inspect your rejection notice for exact survey checks."
+                f"Got it{inc_str} — I noted your subsidy/Patta rejection issue and updated your checklist below. "
+                "Next, load or upload your rejection notice in Notice Check below so I can verify the exact survey mismatch and draft your VAO appeal letter."
             )
             reply_ta = (
                 "உங்கள் விவரங்கள் புதுப்பிக்கப்பட்டு கீழே எளிய செயல் திட்டம் உருவாக்கப்பட்டுள்ளது."
