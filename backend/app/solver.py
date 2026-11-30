@@ -406,11 +406,17 @@ def build_resolution_plan(
     )
     duplicates_eliminated = max(0, missing_request_count - distinct_count)
 
-    # Check if any scheme has unobtainable document blockers (reported above in UNSATISFIED)
-    total_reqs = len(requirements)
-    satisfied_reqs = sum(1 for r in requirements if r.status == RequirementStatus.SATISFIED)
+    # Checklist Progress tracks document & survey-correction completeness only
+    checklist_reqs = [
+        r
+        for r in requirements
+        if (r.scheme_id, r.id) in clause_lookup or "patta" in r.id or "survey" in r.id
+    ]
+    eval_reqs = checklist_reqs if checklist_reqs else requirements
+    total_reqs = len(eval_reqs)
+    satisfied_reqs = sum(1 for r in eval_reqs if r.status == RequirementStatus.SATISFIED)
     readiness_percent = int(round((satisfied_reqs / total_reqs) * 100)) if total_reqs > 0 else 0
-    readiness_blocked = any(r.status != RequirementStatus.SATISFIED and r.is_mandatory for r in requirements)
+    readiness_blocked = any(r.status != RequirementStatus.SATISFIED and r.is_mandatory for r in eval_reqs) or timed_out
 
     # 3. Build interactive SVG graph nodes & edges
     nodes, edges = _build_graph_geometry(
