@@ -237,6 +237,126 @@
           "any_of": ["identity_proof"]
         }
       ]
+    },
+    {
+      "id": "pm_sym_tn",
+      "name": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+      "name_ta": "பிரதம மந்திரி சிரம் யோகி மான்-தன் ஓய்வூதியத் திட்டம்",
+      "name_tanglish": "PM-SYM Unorganized Worker Pension",
+      "name_te": "పీఎం-ఎస్‌వైఎం అసంఘటిత కార్మిక పెన్షన్ పథకం",
+      "name_hi": "प्रधानमंत्री श्रम योगी मान-धन पेंशन योजना (PM-SYM)",
+      "source_url": "https://maandhan.in/",
+      "rule_version": "2026.1-tn",
+      "effective_date": "2026-04-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "pmsym_income_cap",
+          "label": "Annual Income <= Rs. 1,80,000",
+          "fact_key": "annual_income_inr",
+          "operator": "<=",
+          "threshold": 180000,
+          "substantive": true,
+          "rule_reference": "PMSYM-Rule-2.1"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "pmsym_doc_income",
+          "label": "Revenue Income Certificate",
+          "rule_reference": "PMSYM-Doc-01",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "pmsym_doc_id",
+          "label": "Identity Proof",
+          "rule_reference": "PMSYM-Doc-02",
+          "any_of": ["identity_proof"]
+        }
+      ]
+    },
+    {
+      "id": "pmay_g_tn",
+      "name": "Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)",
+      "name_ta": "பிரதம மந்திரி ஊரக வீட்டுவசதித் திட்டம் (PMAY-G)",
+      "name_tanglish": "PMAY-G Rural Housing Scheme",
+      "name_te": "పీఎం ఆవాస్ యోజన గ్రామీణ గృహ నిర్మాణ పథకం",
+      "name_hi": "प्रधानमंत्री आवास योजना - ग्रामीण (PMAY-G)",
+      "source_url": "https://pmayg.nic.in/",
+      "rule_version": "2026.1-tn",
+      "effective_date": "2026-04-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "pmayg_income_cap",
+          "label": "Annual Family Income <= Rs. 2,50,000",
+          "fact_key": "annual_income_inr",
+          "operator": "<=",
+          "threshold": 250000,
+          "substantive": true,
+          "rule_reference": "PMAYG-Rule-3.1"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "pmayg_doc_income",
+          "label": "Revenue Income Certificate",
+          "rule_reference": "PMAYG-Doc-01",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "pmayg_doc_residence",
+          "label": "Residence / Smart Ration Card Proof",
+          "rule_reference": "PMAYG-Doc-02",
+          "any_of": ["residence_proof", "ration_card_alt"]
+        },
+        {
+          "id": "pmayg_doc_patta",
+          "label": "Verified Land / Patta Record",
+          "rule_reference": "PMAYG-Doc-03",
+          "any_of": ["patta_chitta_corrected"]
+        }
+      ]
+    },
+    {
+      "id": "nsap_oap_tn",
+      "name": "NSAP Indira Gandhi National Old Age Pension",
+      "name_ta": "இந்திரா காந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்",
+      "name_tanglish": "NSAP Old Age Pension Scheme",
+      "name_te": "ఇందిరా గాంధీ జాతీయ వృద్ధాప్య పెన్షన్ పథకం",
+      "name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (NSAP)",
+      "source_url": "https://nsap.nic.in/",
+      "rule_version": "2026.1-tn",
+      "effective_date": "2026-04-01",
+      "review_date": "2026-11-20",
+      "is_synthetic_benchmark": false,
+      "eligibility_rules": [
+        {
+          "id": "nsap_income_cap",
+          "label": "Annual Household Income <= Rs. 1,20,000",
+          "fact_key": "annual_income_inr",
+          "operator": "<=",
+          "threshold": 120000,
+          "substantive": true,
+          "rule_reference": "NSAP-Rule-1.1"
+        }
+      ],
+      "document_clauses": [
+        {
+          "id": "nsap_doc_income",
+          "label": "Revenue Income Certificate",
+          "rule_reference": "NSAP-Doc-01",
+          "any_of": ["income_certificate"]
+        },
+        {
+          "id": "nsap_doc_residence",
+          "label": "Residence Proof",
+          "rule_reference": "NSAP-Doc-02",
+          "any_of": ["residence_proof", "ration_card_alt"]
+        }
+      ]
     }
   ],
   "benchmark_abc_schemes": [

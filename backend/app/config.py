@@ -1,5 +1,6 @@
 """Startup configuration validation and adapter mode detection."""
 
+import importlib.util
 import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,6 +33,8 @@ class Settings(BaseSettings):
 
     @property
     def asr_mode(self) -> str:
+        if importlib.util.find_spec("faster_whisper") is not None:
+            return "faster_whisper_offline_ready"
         if self.bhashini_api_key.strip():
             return "bhashini_indic_enabled"
         return "browser_web_speech_and_wispr_compatible"

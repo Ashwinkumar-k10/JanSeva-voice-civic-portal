@@ -93,3 +93,73 @@ jobs:
           assert pkt["readiness_percent"] == 100 and pkt["packet_version"].startswith("v")
           print("CT E2E Pipeline PASSED (PDF bytes:", len(pdf), ")")
           PY
+
+      - name: CT — Headless Browser Playwright UI E2E
+        run: |
+          pip install playwright
+          playwright install chromium
+          cd backend
+          uvicorn app.main:app --host 127.0.0.1 --port 3000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          python - << 'PY'
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              context = browser.new_context(viewport={"width": 1280, "height": 800}, accept_downloads=True)
+              page = context.new_page()
+              page.goto("http://127.0.0.1:3000", wait_until="networkidle")
+
+              # 1. Pre-input gating: Step 2 & 3 hidden before input
+              assert page.locator("button:has-text('Confirm Everything Is Correct')").count() == 0
+
+              # 2. English Ambiguity Guard + Monthly Confirm
+              inp = page.locator("form input[type='text']").first
+              inp.fill("My income is 8000 and I have 2 acres of land")
+              page.locator("form button[type='submit']").first.click()
+              page.locator("#diagnosis-results").wait_for(timeout=10000)
+              inp.fill("Monthly 8000")
+              page.locator("form button[type='submit']").first.click()
+              page.wait_for_timeout(800)
+
+              # 3. Hindi switch + query
+              page.locator("button:has-text('हिन्दी')").first.click()
+              page.wait_for_timeout(400)
+              inp = page.locator("form input[type='text']").first
+              inp.fill("पटटा सुधार कैसे करें?")
+              page.locator("form button[type='submit']").first.click()
+              page.wait_for_timeout(800)
+
+              # 4. Switch to English, Dependency Graph, 100% & PDF Download
+              page.locator("button:has-text('English')").first.click()
+              page.wait_for_timeout(400)
+              graph_btn = page.locator("button:has-text('See how 1 document unlocks multiple schemes')").first
+              if graph_btn.count() > 0:
+                  graph_btn.click()
+              for _ in range(10):
+                  got_btn = page.locator("button:has-text('I Got This')").first
+                  if got_btn.count() == 0:
+                      break
+                  got_btn.click()
+                  page.wait_for_timeout(200)
+              confirm_btn = page.locator("button:has-text('Confirm Everything Is Correct')").first
+              if confirm_btn.count() > 0 and confirm_btn.is_enabled():
+                  confirm_btn.click()
+                  page.wait_for_timeout(500)
+              with page.expect_download(timeout=15000) as dl_info:
+                  page.locator("a:has-text('Download Printable Slip (PDF)')").first.click()
+              dl_path = dl_info.value.path()
+              assert dl_path is not None
+              print("Playwright UI E2E PASSED")
+              context.close()
+              browser.close()
+          PY

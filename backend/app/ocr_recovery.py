@@ -54,14 +54,15 @@ def _try_image_text_extract(filename: str, data: bytes) -> str:
             with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
                 tmp.write(data)
                 tmp.flush()
-                proc = subprocess.run(
-                    [tesseract_bin, tmp.name, "stdout", "-l", "eng"],
-                    capture_output=True,
-                    text=True,
-                    timeout=5,
-                )
-                if proc.returncode == 0 and proc.stdout.strip():
-                    return proc.stdout.strip()
+                for lang_arg in ("eng+tam+hin", "eng"):
+                    proc = subprocess.run(
+                        [tesseract_bin, tmp.name, "stdout", "-l", lang_arg],
+                        capture_output=True,
+                        text=True,
+                        timeout=8,
+                    )
+                    if proc.returncode == 0 and proc.stdout.strip():
+                        return proc.stdout.strip()
         except Exception:
             pass
     return "[IMAGE_NOTICE_NO_OCR]"

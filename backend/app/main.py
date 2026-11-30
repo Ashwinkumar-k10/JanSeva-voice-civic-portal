@@ -459,6 +459,38 @@ def api_export_slip_pdf(session_id: str) -> Response:
     )
 
 
+@app.post("/api/asr/transcribe")
+async def api_offline_asr_transcribe(
+    file: UploadFile = File(...),
+    language: str = "en",
+) -> dict[str, Any]:
+    """On-premises offline ASR via faster-whisper when installed; clean browser fallback otherwise."""
+    raw = await file.read()
+    if len(raw) > settings.max_upload_bytes:
+        raise HTTPException(status_code=413, detail="Audio upload exceeds 2 MB limit")
+    try:
+        from faster_whisper import WhisperModel  # type: ignore[import-not-found]
+    except ImportError:
+        return {
+            "transcript": "",
+            "asr_engine": "browser_web_speech_fallback",
+            "language": language,
+            "detail": "faster-whisper not installed in this environment; using browser Web Speech / text fallback.",
+        }
+
+    import tempfile
+
+    suffix = Path(file.filename or "audio.webm").suffix or ".webm"
+    lang_code = "ta" if language in {"ta", "tanglish"} else ("hi" if language == "hi" else ("te" if language == "te" else "en"))
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
+        tmp.write(raw)
+        tmp.flush()
+        model = WhisperModel("tiny", device="cpu", compute_type="int8")
+        segments, _ = model.transcribe(tmp.name, language=lang_code)
+        text = " ".join(seg.text.strip() for seg in segments).strip()
+    return {"transcript": text, "asr_engine": "faster_whisper_offline", "language": language}
+
+
 @app.post("/api/tts")
 async def api_text_to_speech(payload: TTSRequest) -> Response:
     try:

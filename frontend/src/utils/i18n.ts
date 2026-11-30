@@ -1212,6 +1212,21 @@ export function getSchemeCardPrompt(schemeId: string, lang: LanguageMode): strin
     if (lang === "hi") return "पीएम-किसान योजना की पात्रता और आवश्यक दस्तावेज़ जांचें";
     return "Check my PM-KISAN farmer eligibility and land document status";
   }
+  if (schemeId === "pm_sym_tn") {
+    if (lang === "ta") return "PM-SYM ஓய்வூதியத் திட்டத்திற்கு என் தகுதியைச் சரிபார்க்கவும்";
+    if (lang === "hi") return "PM-SYM पेंशन योजना की पात्रता जांचें";
+    return "Check my eligibility and required documents for PM-SYM Worker Pension";
+  }
+  if (schemeId === "pmay_g_tn") {
+    if (lang === "ta") return "PMAY-G வீட்டுவசதித் திட்டத்திற்கு தேவையான ஆவணங்கள் என்ன?";
+    if (lang === "hi") return "PMAY-G ग्रामीण आवास योजना की पात्रता और दस्तावेज़ जांचें";
+    return "Check my eligibility and land/residence documents for PMAY-G Rural Housing";
+  }
+  if (schemeId === "nsap_oap_tn") {
+    if (lang === "ta") return "NSAP முதியோர் ஓய்வூதியத் திட்டத்திற்கு என் தகுதியைச் சரிபார்க்கவும்";
+    if (lang === "hi") return "NSAP वृद्धावस्था पेंशन योजना की पात्रता जांचें";
+    return "Check my eligibility for NSAP Old Age Pension";
+  }
   // Default: Uzhavar Pathukappu Thittam
   if (lang === "ta") return "உழவர் பாதுகாப்புத் திட்டத்திற்கு தேவையான ஆவணங்கள் மற்றும் பட்டா நிலை என்ன?";
   if (lang === "tanglish") return "Uzhavar Pathukappu farmer security scheme documents & Patta status check pannunga";
