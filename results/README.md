@@ -3,7 +3,7 @@
 This folder contains reproducible benchmark measurements, ablation charts, and live UI captures from the local zero-key JanSeva server (`uvicorn app.main:app --host 127.0.0.1 --port 3000`).
 
 ## Files
-- [`benchmark_ablation.png`](benchmark_ablation.png) — 2-panel chart comparing naive checklist vs. JanSeva Exact Branch-and-Bound solver step reduction (`-60%` / `-57%`) and measured local inference latencies (`< 60 ms` p95 vs. `500 ms` SLA).
+- [`janseva_empirical_benchmarks.png`](janseva_empirical_benchmarks.png) — 4-panel empirical evaluation chart covering Exact Branch-and-Bound step reduction (`-60%` / `-57%`), measured local inference latencies (`< 60 ms` p95 vs. `500 ms` SLA), automated verification & safety guards (`12/12` pytest), and verified system summary.
 - [`benchmark_results.json`](benchmark_results.json) — Raw JSON output from `/api/benchmark` and 25+ timed API requests.
 - [`01_clean_landing_and_schemes.png`](01_clean_landing_and_schemes.png) — Zero-clutter civic landing state with pre-input gating and interactive **"Check This Scheme"** cards.
 - [`02_chatbot_ambiguity_and_followups.png`](02_chatbot_ambiguity_and_followups.png) — English Ambiguity Guard (`₹8,000` monthly vs. yearly clarification) and dynamic non-repeating follow-up cards.

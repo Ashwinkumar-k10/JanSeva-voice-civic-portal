@@ -70,13 +70,16 @@ JanSeva enforces a strict **Neuro-Symbolic separation** between probabilistic la
 
 ## Quick Start
 
-### Option 1 — Docker Compose (Recommended)
+### Option 1 — Live Hosted App (Instant, No Setup)
+Open **[https://jan-seva-voice-civic-portal-qfxt.vercel.app](https://jan-seva-voice-civic-portal-qfxt.vercel.app)** directly in your browser — no installation, `.env`, or API keys required.
+
+### Option 2 — Docker Compose (Recommended Local)
 ```bash
 docker compose up --build
 ```
 Open **[http://localhost:3000](http://localhost:3000)** — no `.env` or API keys required.
 
-### Option 2 — Local Development
+### Option 3 — Local Development
 ```bash
 # 1. Build the frontend bundle
 cd frontend
@@ -94,7 +97,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 3000
 
 ## Verified Benchmarks, Ablation Study & Inference Latency
 
-![JanSeva Ablation and Inference Latency](results/benchmark_ablation.png)
+![JanSeva Empirical System Evaluation & Benchmarks](results/janseva_empirical_benchmarks.png)
 
 ### 1. Ablation Study (Component Impact)
 
